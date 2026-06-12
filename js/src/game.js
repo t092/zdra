@@ -26,7 +26,30 @@ function Game(cfg) {
 
   /* subsystems */
   this.input = new InputMgr();
-  this.input.bind(this);
+  this.input.bind(this.DOM.gc);
+
+  var selfInput = this;
+  this.input.onAction(ACTIONS.DASH, function() {
+    if (!selfInput.gameOver && !selfInput.paused) selfInput._dash();
+  });
+  this.input.onAction(ACTIONS.SUPER, function() {
+    if (!selfInput.gameOver) selfInput._super();
+  });
+  this.input.onAction(ACTIONS.PAUSE, function() {
+    if (selfInput._shop.open) { selfInput._shop.hide(selfInput); return; }
+    selfInput.paused = !selfInput.paused;
+    selfInput.DOM.pauseOverlay.classList.toggle('show', selfInput.paused);
+  });
+  this.input.onAction(ACTIONS.SHOP, function() {
+    selfInput._shop.open ? selfInput._shop.hide(selfInput) : selfInput._shop.show(selfInput);
+  });
+  this.input.onAction(ACTIONS.QUIT, function() {
+    if (!selfInput._shop.open) selfInput._quit();
+  });
+  this.input.onAction(ACTIONS.RESTART, function() {
+    if (!selfInput._shop.open) selfInput._quit();
+  });
+
   this.stage = cfg.stageSystem;
   this.renderer = new Renderer(this.DOM.gc);
   this.DOM.gc.width = W; this.DOM.gc.height = H;
@@ -132,21 +155,7 @@ Game.prototype.switchChar = function(key) {
   this.HUD.flash('skillText');
 };
 
-Game.prototype._handleKey = function(e) {
-  if (this.gameOver) return;
-  if (e.key === 'Shift' && !e.repeat && !this.paused) this._dash();
-  if (e.key.toLowerCase() === 'z' && !e.repeat) this._super();
-  if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && !e.repeat) {
-    if (this._shop.open) { this._shop.hide(this); return; }
-    this.paused = !this.paused;
-    this.DOM.pauseOverlay.classList.toggle('show', this.paused);
-  }
-  if (e.key.toLowerCase() === 'b' && !e.repeat) {
-    this._shop.open ? this._shop.hide(this) : this._shop.show(this);
-  }
-  if (e.key.toLowerCase() === 'q' && !this._shop.open) this._quit();
-  if (e.key.toLowerCase() === 'r' && !this._shop.open) this._quit();
-};
+
 
 Game.prototype._dash = function() {
   var p = this.player;
@@ -229,10 +238,10 @@ Game.prototype._update = function() {
   /* movement */
   var inp = this.input;
   var spd = p.speed + p.speedBoost;
-  if (inp.isDown('ArrowLeft')) p.x = clamp(p.x - spd, 0, W - p.w);
-  if (inp.isDown('ArrowRight')) p.x = clamp(p.x + spd, 0, W - p.w);
-  if (inp.isDown('ArrowUp')) p.y = clamp(p.y - spd, 0, H - p.h - 50);
-  if (inp.isDown('ArrowDown')) p.y = clamp(p.y + spd, 0, H - p.h - 50);
+  if (inp.isAction(ACTIONS.MOVE_LEFT)) p.x = clamp(p.x - spd, 0, W - p.w);
+  if (inp.isAction(ACTIONS.MOVE_RIGHT)) p.x = clamp(p.x + spd, 0, W - p.w);
+  if (inp.isAction(ACTIONS.MOVE_UP)) p.y = clamp(p.y - spd, 0, H - p.h - 50);
+  if (inp.isAction(ACTIONS.MOVE_DOWN)) p.y = clamp(p.y + spd, 0, H - p.h - 50);
 
   /* heavy turret follows player */
   for (var ht_i = 0; ht_i < this.turrets.length; ht_i++) {
@@ -244,7 +253,7 @@ Game.prototype._update = function() {
   }
 
   /* shoot */
-  if (inp.isShoot() && p.shootTimer <= 0) {
+  if (inp.isAction(ACTIONS.SHOOT) && p.shootTimer <= 0) {
     this._spawnBullets();
     p.shootTimer = clamp(Math.floor(p.shootDelay / (1 + p.superStacks * 0.3)), 1, 99);
     /* trigger attack animation frame */
@@ -368,7 +377,7 @@ Game.prototype._processBulletCollisions = function() {
             pp.color = Math.random() > .5 ? '#f33' : '#fa0';
           }
           if (b.aoe > 0) self._explosion(b.x, b.y, b.aoe, b.dmg * .5);
-          if (self.input.isShoot()) self.dmgNums.spawn(b.x, b.y, Math.floor(b.dmg), b.color);
+          if (self.input.isAction(ACTIONS.SHOOT)) self.dmgNums.spawn(b.x, b.y, Math.floor(b.dmg), b.color);
           SND.hit();
           if (b.pierce > 0) b.pierce--;
           else { bulletPool.recycle(b); }

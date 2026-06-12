@@ -64,6 +64,8 @@ Renderer.prototype.draw = function(g) {
   if (g.dmgNums) this._drawDmgNums(c, g);
 
   c.restore();
+
+  if (g.input && g.input.touchEnabled) this._drawTouchControls(c, g.input);
 };
 
 Renderer.prototype._drawInfoBar = function(c, g) {
@@ -115,7 +117,7 @@ Renderer.prototype._drawTurret = function(c, t, g) {
     /* already gone */
     return;
   } else {
-    var shooting = g && g.input && g.input.isShoot();
+    var shooting = g && g.input && g.input.isAction(ACTIONS.SHOOT);
     var frame = g ? g.frameCount : 0;
     if (shooting) {
       /* attack: (0,1) <-> (1,0) cycling every 12 frames */
@@ -340,4 +342,94 @@ Renderer.prototype._drawBossFallback = function(c, e, frame) {
   var pct = Math.max(0, e.hp / e.maxHp);
   c.fillStyle = '#f00'; c.fillRect(e.x, e.y - 12, e.w, 6);
   c.fillStyle = pct < .5 ? '#fa0' : '#0f0'; c.fillRect(e.x, e.y - 12, e.w * pct, 6);
+};
+
+Renderer.prototype._drawTouchControls = function(c, input) {
+  var ts = input._touchState;
+  var dpX = 120, dpY = 560, dpR = 65, thumbR = 28;
+
+  c.save();
+
+  /* D-pad base */
+  c.globalAlpha = 0.22;
+  c.beginPath();
+  c.arc(dpX, dpY, dpR, 0, Math.PI * 2);
+  c.fillStyle = '#111';
+  c.fill();
+  c.strokeStyle = 'rgba(200,200,200,0.35)';
+  c.lineWidth = 2;
+  c.stroke();
+
+  /* D-pad directional arrows */
+  c.globalAlpha = 0.2;
+  c.strokeStyle = 'rgba(200,200,200,0.5)';
+  c.lineWidth = 1.5;
+  var arrows = [{ ax: 0, ay: -1 }, { ax: 0, ay: 1 }, { ax: -1, ay: 0 }, { ax: 1, ay: 0 }];
+  for (var ai = 0; ai < arrows.length; ai++) {
+    var a = arrows[ai];
+    var ax0 = dpX + a.ax * 18, ay0 = dpY + a.ay * 18;
+    var ax1 = dpX + a.ax * 38, ay1 = dpY + a.ay * 38;
+    c.beginPath(); c.moveTo(ax0, ay0); c.lineTo(ax1, ay1); c.stroke();
+    c.beginPath();
+    c.moveTo(ax1, ay1);
+    c.lineTo(ax1 - a.ax * 6 - a.ay * 4, ay1 - a.ay * 6 - a.ax * 4);
+    c.lineTo(ax1 - a.ax * 6 + a.ay * 4, ay1 - a.ay * 6 + a.ax * 4);
+    c.closePath(); c.fillStyle = 'rgba(200,200,200,0.5)'; c.fill();
+  }
+
+  /* D-pad thumb */
+  var thumbX = dpX + ts.dpadX * dpR * 0.55;
+  var thumbY = dpY + ts.dpadY * dpR * 0.55;
+  c.globalAlpha = ts.dpadActive ? 0.45 : 0.18;
+  c.beginPath();
+  c.arc(ts.dpadActive ? thumbX : dpX, ts.dpadActive ? thumbY : dpY, thumbR, 0, Math.PI * 2);
+  c.fillStyle = ts.dpadActive ? '#0ff' : '#555';
+  c.fill();
+  c.strokeStyle = 'rgba(0,255,255,0.4)';
+  c.lineWidth = 1.5;
+  c.stroke();
+
+  /* SHOOT button */
+  var shX = 835, shY = 560, shR = 48;
+  c.globalAlpha = ts.isShooting ? 0.45 : 0.2;
+  c.beginPath();
+  c.arc(shX, shY, shR, 0, Math.PI * 2);
+  c.fillStyle = ts.isShooting ? '#c33' : '#422';
+  c.fill();
+  c.strokeStyle = 'rgba(255,80,80,0.45)';
+  c.lineWidth = 2;
+  c.stroke();
+  c.globalAlpha = 0.55;
+  c.font = 'bold 11px Arial';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillStyle = '#fff';
+  c.fillText('SHOOT', shX, shY);
+
+  /* Action buttons */
+  var btnX = 818, btnY = 12, btnW = 48, btnH = 36, btnGap = 5;
+  var btnDefs = [
+    { label: 'DASH', y: btnY, action: ACTIONS.DASH },
+    { label: 'SUPER', y: btnY + btnH + btnGap, action: ACTIONS.SUPER },
+    { label: 'SHOP', y: btnY + (btnH + btnGap) * 2, action: ACTIONS.SHOP }
+  ];
+
+  for (var bi = 0; bi < btnDefs.length; bi++) {
+    var bd = btnDefs[bi];
+    var active = input.isAction(bd.action);
+    c.globalAlpha = active ? 0.4 : 0.2;
+    c.fillStyle = active ? '#1a3a5a' : '#111';
+    c.fillRect(btnX, bd.y, btnW, btnH);
+    c.strokeStyle = active ? 'rgba(0,200,255,0.5)' : 'rgba(255,255,255,0.25)';
+    c.lineWidth = 1;
+    c.strokeRect(btnX, bd.y, btnW, btnH);
+    c.globalAlpha = active ? 0.7 : 0.4;
+    c.font = 'bold 10px Arial';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillStyle = '#fff';
+    c.fillText(bd.label, btnX + btnW / 2, bd.y + btnH / 2);
+  }
+
+  c.restore();
 };
