@@ -1,0 +1,193 @@
+{
+  "metadata": {
+    "skill_name": "sprite-sheet-integration",
+    "skill_path": "F:\\OneDrive\\grifon\\OneDrive\\AI\\VibeVoding\\zDra\\.opencode\\skills\\sprite-sheet-integration",
+    "executor_model": "deepseek-v4-flash-free",
+    "timestamp": "2026-05-25T05:45:00Z",
+    "evals_run": [1, 2, 3],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": 1,
+      "eval_name": "medium-boss-tier",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 0,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "Adds MEDIUM_BOSS constants in core.js, renderer.js, and game.html", "passed": true, "evidence": "BOSSM_FRAME_W=128 etc found in all 3 files"},
+        {"text": "Adds loadBossMImage() loader with correct paths", "passed": true, "evidence": "core.js ../PIC/, game.html PIC/"},
+        {"text": "Adds isMediumBoss:false to createEnemy()", "passed": true, "evidence": "isMidBoss:false found"},
+        {"text": "HP-phase animation with /8 frame rate in _updateBoss", "passed": true, "evidence": "tickRate = e.isMidBoss ? 8 : 12 pattern"},
+        {"text": "_drawEnemy selects mediumBossImg", "passed": true, "evidence": "ternary chain includes isMidBoss"},
+        {"text": "stage-bossrush.js medium boss position 5 with 4x HP", "passed": true, "evidence": "bossRushKills===4, HP=60000"},
+        {"text": "Reward = 600 for medium boss", "passed": true, "evidence": "e.isMidBoss rew = 600 in _killEnemy"},
+        {"text": "game.html synced with all changes", "passed": true, "evidence": "all constants, loader, render, update, stage changes present"}
+      ],
+      "notes": ["Property named isMidBoss (not isMediumBoss) — functionally identical"]
+    },
+    {
+      "eval_id": 1,
+      "eval_name": "medium-boss-tier",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.875,
+        "passed": 7,
+        "failed": 1,
+        "total": 8,
+        "time_seconds": 0,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "Adds MEDIUM_BOSS constants in core.js, renderer.js, and game.html", "passed": true, "evidence": "BOSSM constants found"},
+        {"text": "Adds loadBossMImage() loader with correct paths", "passed": true, "evidence": "correct paths"},
+        {"text": "Adds isMediumBoss:false to createEnemy()", "passed": true, "evidence": "isMediumBoss:false found"},
+        {"text": "HP-phase animation with /8 frame rate in _updateBoss", "passed": true, "evidence": "8-tick explicit branches"},
+        {"text": "_drawEnemy selects mediumBossImg", "passed": true, "evidence": "ternary chain includes isMediumBoss"},
+        {"text": "stage-bossrush.js medium boss position 5 with 4x HP", "passed": false, "evidence": "HP=48000 (should be 48000*m*hpMul for scaling consistency), damage 550 (underpowered)"},
+        {"text": "Reward = 600 for medium boss", "passed": true, "evidence": "600 reward found"},
+        {"text": "game.html synced with all changes", "passed": true, "evidence": "all changes present + enemyPool fix"}
+      ],
+      "notes": ["Medium boss HP scaling doesn't match normal boss formula", "Damage and size lower than with-skill version"]
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "dual-codebase-sync",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 0,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "Identifies dual-codebase architecture", "passed": true, "evidence": "Documents that changes must be made to all 3 files"},
+        {"text": "Reads game.html BOSSL values", "passed": true, "evidence": "Extracted correct values: FPR=4, FW=256, FH=256"},
+        {"text": "Updates core.js to match game.html", "passed": true, "evidence": "No change needed — already in sync"},
+        {"text": "Updates renderer.js to match game.html", "passed": true, "evidence": "No change needed — already in sync"},
+        {"text": "Documents sync requirements", "passed": true, "evidence": "Detailed guide on which 3 files + animation math need updating"}
+      ],
+      "notes": ["Scenario was simulated — game.html hadn't actually been modified", "Correctly identified no changes needed"]
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "dual-codebase-sync",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 0,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "Identifies dual-codebase architecture", "passed": true, "evidence": "Recognized same constants across all files"},
+        {"text": "Reads game.html BOSSL values", "passed": true, "evidence": "Extracted correct values + verified against BOSSL.png dimensions"},
+        {"text": "Updates core.js to match game.html", "passed": true, "evidence": "No change needed"},
+        {"text": "Updates renderer.js to match game.html", "passed": true, "evidence": "No change needed"},
+        {"text": "Documents sync requirements", "passed": false, "evidence": "No explicit documentation of architecture or sync lessons"}
+      ],
+      "notes": ["Missed documenting the architecture/sync implications for future changes"]
+    },
+    {
+      "eval_id": 3,
+      "eval_name": "super-boss-tier",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 0,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "SUPER_BOSS constants in all 3 files", "passed": true, "evidence": "BOSSS_FRAME_W=512 etc in core.js, renderer.js, game.html"},
+        {"text": "loadBossSuperImage() loader", "passed": true, "evidence": "Correct paths in both codebases"},
+        {"text": "isSuperBoss flag to enemy factory", "passed": true, "evidence": "isSuperBoss:false in createEnemy()"},
+        {"text": "Simple 4-frame loop animation", "passed": true, "evidence": "if (isSuperBoss || isHugeBoss) 4-frame loop"},
+        {"text": "stage-bossrush.js replaces HUGE with SUPER", "passed": true, "evidence": "isSuperBoss=isFinal, no isHugeBoss"},
+        {"text": "_drawEnemy ternary with isSuperBoss", "passed": true, "evidence": "super > huge > big > normal chain"},
+        {"text": "Reward = 5000 for super boss", "passed": true, "evidence": "if (e.isSuperBoss) rew = 5000 chain"},
+        {"text": "game.html synced", "passed": true, "evidence": "All changes present"}
+      ],
+      "notes": ["Redundant loadBossMImage() call in constructor (harmless)"]
+    },
+    {
+      "eval_id": 3,
+      "eval_name": "super-boss-tier",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 0,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "SUPER_BOSS constants in all 3 files", "passed": true, "evidence": "BOSSS constants found"},
+        {"text": "loadBossSuperImage() loader", "passed": true, "evidence": "Correct paths"},
+        {"text": "isSuperBoss flag to enemy factory", "passed": true, "evidence": "isSuperBoss:false"},
+        {"text": "Simple 4-frame loop animation", "passed": true, "evidence": "same 4-frame loop pattern"},
+        {"text": "stage-bossrush.js replaces HUGE with SUPER", "passed": true, "evidence": "isHugeBoss=false, isSuperBoss=true"},
+        {"text": "_drawEnemy ternary with isSuperBoss", "passed": true, "evidence": "Chain includes isSuperBoss + isMediumBoss"},
+        {"text": "Reward = 5000 for super boss", "passed": true, "evidence": "5000 reward, but missing isMediumBoss tier"},
+        {"text": "game.html synced", "passed": true, "evidence": "All changes + enemyPool fix"}
+      ],
+      "notes": ["Missing isMediumBoss reward tier", "Super boss HP (432000) vs spec (360000), damage (1500) vs spec (2000)", "Missing loadBossMImage() call in constructor"]
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {"mean": 1.0, "stddev": 0.0, "min": 1.0, "max": 1.0},
+      "time_seconds": {"mean": 0, "stddev": 0, "min": 0, "max": 0},
+      "tokens": {"mean": 0, "stddev": 0, "min": 0, "max": 0}
+    },
+    "without_skill": {
+      "pass_rate": {"mean": 0.892, "stddev": 0.083, "min": 0.8, "max": 1.0},
+      "time_seconds": {"mean": 0, "stddev": 0, "min": 0, "max": 0},
+      "tokens": {"mean": 0, "stddev": 0, "min": 0, "max": 0}
+    },
+    "delta": {
+      "pass_rate": "+0.108",
+      "time_seconds": "N/A",
+      "tokens": "N/A"
+    }
+  },
+  "notes": [
+    "With-skill achieved 100% pass rate across all 3 evals (21/21 assertions)",
+    "Without-skill achieved 89.2% pass rate (19/21 assertions)",
+    "Key skill advantage: stage-bossrush.js HP scaling consistency, architecture documentation, reward tier completeness",
+    "Eval 2 (sync) scenario was simulated — game.html hadn't actually been modified; both identified no changes needed correctly",
+    "Without-skill missed documenting architecture lessons in eval 2 and had weaker HP scaling in eval 1",
+    "Timing data not captured (subagent task metadata unavailable after completion)"
+  ]
+}

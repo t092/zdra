@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>突擊飛龍</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a1a;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:'Segoe UI','Microsoft JhengHei',sans-serif;color:#fff;overflow:hidden;user-select:none}
+canvas{display:block;border:2px solid rgba(0,255,255,.3);border-radius:4px}
+#gameWrapper{position:relative;display:none}
+#mainMenu{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:400px}
+#mainMenu.hidden{display:none}
+.title{font-size:64px;font-weight:900;background:linear-gradient(180deg,#0ff,#08f);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;letter-spacing:4px}
+.subtitle{font-size:18px;color:#689;margin-bottom:40px;letter-spacing:3px}
+.menu-grid{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:20px}
+.btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#ddd;padding:14px 28px;font-size:16px;font-weight:700;cursor:pointer;border-radius:6px;transition:.25s;min-width:180px}
+.btn:hover{background:rgba(0,255,255,.15);border-color:#0ff;color:#0ff;box-shadow:0 0 18px rgba(0,255,255,.2);transform:translateY(-2px)}
+.btn.danger{border-color:rgba(255,50,80,.4);color:#f55}
+.btn.danger:hover{border-color:#f55;background:rgba(255,50,80,.15);color:#f77;box-shadow:0 0 18px rgba(255,50,80,.25)}
+.btn.accent{border-color:rgba(255,200,0,.4);color:#fc0}
+.btn.accent:hover{border-color:#fc0;background:rgba(255,200,0,.12);box-shadow:0 0 18px rgba(255,200,0,.2)}
+.btn.sm{padding:8px 16px;font-size:13px;min-width:auto}
+#modeSelect,#charSelect{display:none;text-align:center}
+#modeSelect.active,#charSelect.active{display:block}
+.char-grid{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.char-card{background:#141428;border:2px solid #333;padding:14px 12px;width:150px;cursor:pointer;border-radius:8px;transition:.25s;text-align:center}
+.char-card:hover{border-color:#0ff;transform:translateY(-3px)}
+.char-card.selected{border-color:#0f0!important;box-shadow:0 0 14px rgba(0,255,0,.3)}
+.char-icon{font-size:36px;margin-bottom:6px}
+.char-name{font-size:15px;font-weight:700}
+.char-desc{font-size:11px;color:#999;margin:6px 0;min-height:32px}
+#hud{position:absolute;top:6px;left:0;width:100%;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;pointer-events:none;z-index:10;padding:0 10px}
+.hud-item{font-size:12px;font-weight:700;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:4px;white-space:nowrap}
+#bossHpWrap{position:absolute;top:30px;left:50%;transform:translateX(-50%);width:70%;height:10px;background:#333;border:1px solid #555;display:none;border-radius:4px}
+#bossHpFill{width:100%;height:100%;background:linear-gradient(90deg,#f00,#f50);border-radius:3px;transition:width .15s}
+#wallHpWrap{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:90%;height:5px;background:#333;border-radius:2px}
+#wallHpFill{width:100%;height:100%;background:linear-gradient(90deg,#0f0,#0c0);border-radius:2px;transition:width .2s}
+#superInfo{position:absolute;top:60px;left:8px;color:#fc0;font-size:12px;font-weight:700;text-shadow:0 0 6px #fc0;z-index:10}
+#comboInfo{position:absolute;top:60px;right:8px;color:#f80;font-size:14px;font-weight:700;text-shadow:0 0 6px #f80;z-index:10;opacity:0;transition:opacity .3s}
+#comboInfo.active{opacity:1}
+.overlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:20;text-align:center;font-weight:900;opacity:0;transition:opacity .4s}
+.overlay.show{opacity:1}
+#bossWarn{font-size:52px;color:#f33;text-shadow:0 0 24px #f33}
+#levelUpText{font-size:32px;color:#0ff;text-shadow:0 0 16px #0ff}
+#skillText{font-size:26px;color:#0f0;text-shadow:0 0 12px #0f0}
+#resultOverlay{font-size:48px;color:#fff;background:rgba(0,0,0,.92);padding:40px 60px;border:2px solid;border-radius:10px;display:none;pointer-events:auto;cursor:pointer}
+#resultOverlay.show{display:block!important;opacity:1!important}
+#resultOverlay.victory{border-color:#0f0;color:#0f0}
+#resultOverlay.defeat{border-color:#f33;color:#f33}
+#pauseOverlay{font-size:40px;color:#fff;background:rgba(0,0,0,.88);padding:30px 50px;border:2px solid #fff;border-radius:10px;display:none;pointer-events:auto}
+#pauseOverlay.show{display:block!important;opacity:1!important}
+.ctrl-btn{position:absolute;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#ccc;padding:4px 12px;font-size:11px;border-radius:4px;cursor:pointer;z-index:10;font-weight:600;transition:.2s}
+.ctrl-btn:hover{background:rgba(255,255,255,.2)}
+#btnShop{top:6px;right:6px;border-color:rgba(255,200,0,.5);color:#fc0}
+#btnQuit{top:6px;left:6px}
+#btnRestart{top:28px;left:6px;font-size:10px}
+#shopModal{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:92%;max-width:780px;max-height:85vh;overflow-y:auto;background:rgba(8,16,28,.97);border:2px solid #0ff;box-shadow:0 0 32px rgba(0,255,255,.25);border-radius:10px;padding:20px;z-index:100;display:none;text-align:center}
+#shopModal.show{display:block}
+.shop-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:16px}
+.shop-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.shop-item{background:rgba(255,255,255,.07);border:1px solid #444;padding:10px 8px;border-radius:6px;cursor:pointer;transition:.2s;text-align:center}
+.shop-item:hover{border-color:#0ff;background:rgba(0,255,255,.12)}
+.shop-item.owned{border-color:rgba(0,255,0,.4)}
+.shop-item.equipped{border-color:#0f0!important;box-shadow:0 0 8px rgba(0,255,0,.3)}
+.shop-item .si-name{font-size:13px;font-weight:700;margin-bottom:3px}
+.shop-item .si-desc{font-size:10px;color:#999;margin-bottom:3px}
+.shop-item .si-cost{font-size:11px;color:#fc0}
+.shop-section-title{color:#888;font-size:12px;text-align:left;border-bottom:1px solid #333;padding-bottom:3px;margin:12px 0 6px;grid-column:1/-1}
+#controlsHint{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);font-size:10px;color:rgba(255,255,255,.35);pointer-events:none;z-index:10;display:flex;gap:10px;white-space:nowrap}
+.dmgNum{position:absolute;font-size:13px;font-weight:900;pointer-events:none;z-index:5;animation:dmgFloat .8s ease-out forwards}
+@keyframes dmgFloat{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-28px)}}
+</style>
+</head>
+<body>
+
+<div id="mainMenu">
+  <div class="title">突擊飛龍</div>
+  <div class="subtitle">Dragon Fighter Z</div>
+  <div id="menuMain"><div class="menu-grid">
+    <button class="btn" id="btnBattle">開始戰鬥</button>
+    <button class="btn accent" id="btnCharSelect">選擇戰機</button>
+  </div></div>
+  <div id="modeSelect">
+    <h3 style="margin-bottom:14px;font-size:18px">選擇戰鬥模式</h3>
+    <div class="menu-grid">
+      <button class="btn" data-mode="CAMPAIGN">防禦戰役<div style="font-size:11px;color:#999">無盡波次</div></button>
+      <button class="btn danger" data-mode="BOSS_RUSH">BOSS討伐<div style="font-size:11px;color:#f88">10王+終極</div></button>
+    </div>
+    <button class="btn sm" id="btnBackMode">返回</button>
+  </div>
+  <div id="charSelect">
+    <h3 style="margin-bottom:10px;font-size:18px">機庫</h3>
+    <div class="char-grid" id="charContainer"></div>
+    <p style="font-size:12px;color:#888;margin-top:8px" id="charConfirmMsg"></p>
+    <button class="btn sm" id="btnBackChar">返回</button>
+  </div>
+</div>
+
+<div id="gameWrapper">
+  <canvas id="gc"></canvas>
+  <div id="hud">
+    <span class="hud-item" id="hMode">模式: -</span>
+    <span class="hud-item" id="hScore">分數: 0</span>
+    <span class="hud-item" id="hRes" style="color:#fc0">資源: 0</span>
+    <span class="hud-item" id="hHp" style="color:#0f0">城牆: 100%</span>
+    <span class="hud-item" id="hAmmo">彈藥: 標準</span>
+    <span class="hud-item" id="hExp" style="color:#f80">經驗: 0/500</span>
+  </div>
+  <div id="bossHpWrap"><div id="bossHpFill"></div></div>
+  <div id="wallHpWrap"><div id="wallHpFill"></div></div>
+  <div id="superInfo">強化(Z): 0 (層:0)</div>
+  <div id="comboInfo">COMBO x1</div>
+  <div id="bossWarn" class="overlay">BOSS來襲</div>
+  <div id="levelUpText" class="overlay">等級提升!</div>
+  <div id="skillText" class="overlay">獲得技能!</div>
+  <div id="resultOverlay" class="overlay victory">勝利!<br><span style="font-size:20px">點擊返回</span></div>
+  <div id="pauseOverlay" class="overlay">已暫停<br><span style="font-size:20px">按 Esc/P 繼續</span></div>
+  <button class="ctrl-btn" id="btnShop">商店 (B)</button>
+  <button class="ctrl-btn" id="btnQuit">退出 (Q)</button>
+  <button class="ctrl-btn" id="btnRestart">重來 (R)</button>
+  <div id="controlsHint">←↑↓→移動 | 空白射擊 | Z強化 | Shift衝刺 | P暫停 | B商店</div>
+  <div id="shopModal">
+    <h2 style="color:#0ff;margin-top:0">戰地商店</h2>
+    <div class="shop-header">
+      <span style="color:#fc0">資源: <b id="shopMoney">0</b></span>
+      <span style="color:#f80">經驗: <b id="shopExp">0</b></span>
+      <button class="btn sm accent" id="btnExchangeExp">兌換經驗 (1XP→10R)</button>
+    </div>
+    <div id="shopContent"></div>
+    <button class="btn sm" style="width:100%;margin-top:12px;background:rgba(255,0,0,.2);border-color:#f55;color:#f55" id="btnCloseShop">關閉 (Esc/B)</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ================================================================
+   1. CONFIG — 常數與資料定義
+   ================================================================ */
+const W = 960, H = 720, WALL_Y = H - 50;
+
+const CHARS = {
+  STANDARD:{name:'基礎型',speed:6.5,delay:10,dmgMult:1.0,desc:'平衡戰機',color:'#89CFF0'},
+  AGILE:{name:'靈活型',speed:11,delay:5,dmgMult:0.25,desc:'高速連射',color:'#0f0'},
+  HEAVY:{name:'重型',speed:3.5,delay:28,dmgMult:8.0,desc:'移動緩慢 火力極強',color:'#888'},
+  PRECISION:{name:'精準型',speed:6.5,delay:10,dmgMult:0.7,desc:'精準射擊',color:'#f0f'}
+};
+
+const AMMOS = {
+  STANDARD:{name:'標準彈',dmg:1,desc:'普通彈藥',color:'#ff0'},
+  HE:{name:'高爆彈',dmg:1.2,aoe:60,desc:'命中爆炸',color:'#fa0'},
+  AP:{name:'穿甲彈',dmg:0.8,pierce:3,desc:'貫穿3敵',color:'#0af'},
+  HEAP:{name:'高爆穿甲',dmg:1.5,pierce:2,aoe:50,desc:'貫穿+爆炸',color:'#f0f'},
+  CLUSTER:{name:'集束彈',dmg:0.9,cluster:!0,desc:'空中分裂',color:'#0fa'}
+};
+
+/* 關卡腳本 — 擴充新關卡只需在此處添加設定即可 */
+const LEVELS = {
+  CAMPAIGN: { type:'endless', label:'防禦戰役', desc:'無盡波次防守' },
+  BOSS_RUSH: { type:'bossRush', label:'BOSS討伐', desc:'10王+終極BOSS', bossCount:10 },
+};
+
+/* ================================================================
+   2. OBJECT POOL — 高效能不 GC 物件管理
+   ================================================================ */
+class Pool {
+  constructor(factory, reset, initSize = 128) {
+    this.arr = []; this.f = factory; this.r = reset || (() => {});
+    for (let i = 0; i < initSize; i++) { let o = this.f(); o.alive = !1; this.arr.push(o); }
+  }
+  get() {
+    for (let i = 0; i < this.arr.length; i++) { let o = this.arr[i]; if (!o.alive) { o.alive = !0; this.r(o); return o; } }
+    let o = this.f(); o.alive = !0; this.r(o); this.arr.push(o); return o;
+  }
+  recycle(o) { o.alive = !1; }
+  eachAlive(fn) { for (let o of this.arr) if (o.alive) fn(o); }
+}
+
+const BULLET = () => ({ x:0,y:0,vx:0,vy:0,w:4,h:12,dmg:0,color:'#fff',type:'STANDARD',pierce:0,aoe:0,isEnemy:!1,isHoming:!1,split:!1,alive:!1 });
+const bulletPool = new Pool(BULLET);
+
+const PARTICLE = () => ({ x:0,y:0,vx:0,vy:0,life:0,color:'#fff',r:3,text:null,textColor:'#fff',alive:!1 });
+const particlePool = new Pool(PARTICLE, o => { o.x=o.y=o.vx=o.vy=o.life=0; o.r=3; o.text=null; }, 64);
+
+/* ---------- BOSS SPRITE ---------- */
+let bossImg = null;
+const BOSS_FRAME_W = 192;
+const BOSS_FRAME_H = 192;
+const BOSS_FRAMES_PER_ROW = 4;
+
+function loadBossImage(onLoad) {
+  bossImg = new Image();
+  bossImg.onload = () => { onLoad && onLoad(); };
+  bossImg.onerror = () => { console.warn('BOSSN.png load failed'); onLoad && onLoad(); };
+  bossImg.src = 'PIC/BOSSN.png';
+}
+
+/* ---------- LARGE BOSS SPRITE ---------- */
+let bossLim = null;
+const BOSSL_FRAME_W = 256;
+const BOSSL_FRAME_H = 256;
+const BOSSL_FRAMES_PER_ROW = 4;
+
+function loadBossLImage(onLoad) {
+  bossLim = new Image();
+  bossLim.onload = () => { onLoad && onLoad(); };
+  bossLim.onerror = () => { console.warn('BOSSL.png load failed'); onLoad && onLoad(); };
+  bossLim.src = 'PIC/BOSSL.png';
+}
+
+/* ---------- HUGE BOSS SPRITE ---------- */
+let bossHImg = null;
+const BOSSH_FRAME_W = 256;
+const BOSSH_FRAME_H = 256;
+const BOSSH_FRAMES_PER_ROW = 2;
+
+function loadBossHImage(onLoad) {
+  bossHImg = new Image();
+  bossHImg.onload = () => { onLoad && onLoad(); };
+  bossHImg.onerror = () => { console.warn('BOSSHUGEs.png load failed'); onLoad && onLoad(); };
+  bossHImg.src = 'PIC/BOSSHUGEs.png';
+}
+
+/* ---------- SUPER BOSS SPRITE ---------- */
+let bossSImg = null;
+const BOSSS_FRAME_W = 512;
+const BOSSS_FRAME_H = 512;
+const BOSSS_FRAMES_PER_ROW = 2;
+
+function loadBossSImage(onLoad) {
+  bossSImg = new Image();
+  bossSImg.onload = () => { onLoad && onLoad(); };
+  bossSImg.onerror = () => { console.warn('SuperBoss.png load failed'); onLoad && onLoad(); };
+  bossSImg.src = 'PIC/SuperBoss.png';
+}
+
+/* ---------- HEAVY TURRET SPRITE ---------- */
+let heavyTurretImg = null;
+const HT_FRAME_W = 64;
+const HT_FRAME_H = 64;
+const HT_FRAMES_PER_ROW = 4;
+const HT_ROWS = { IDLE: 0, FIRE: 1, OVERHEAT: 2, DEATH: 3 };
+
+function loadHeavyTurretImage(onLoad) {
+  heavyTurretImg = new Image();
+  heavyTurretImg.onload = () => { onLoad && onLoad(); };
+  heavyTurretImg.onerror = () => { console.warn('HeavyTurrets.png load failed'); onLoad && onLoad(); };
+  heavyTurretImg.src = 'PIC/HeavyTurrets.png';
+}
+
+/* ================================================================
+    3. SPRITE SHEET — 戰機精靈圖
+    ================================================================ */
+const SIN = []; const COS = [];
+for (let i = 0; i < 360; i++) { let r = i * Math.PI / 180; SIN[i] = Math.sin(r); COS[i] = Math.cos(r); }
+function sinDeg(d) { d = ((d % 360) + 360) % 360; return SIN[Math.round(d)]; }
+function cosDeg(d) { d = ((d % 360) + 360) % 360; return COS[Math.round(d)]; }
+function dist(a, b) { let dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
+function aabb(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
+function clamp(v, min, max) { return v < min ? min : v > max ? max : v; }
+function rand(min, max) { return min + Math.random() * (max - min); }
+function randInt(min, max) { return Math.floor(rand(min, max + 1)); }
+
+/* ================================================================
+   4. SOUND MANAGER
+   ================================================================ */
+const SND = { ctx: null, on: !0,
+  init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); },
+  toggle() { this.on = !this.on; if (this.on && this.ctx?.state === 'suspended') this.ctx.resume(); },
+  play(f, t, d, v = .08) {
+    if (!this.on || !this.ctx) return;
+    try {
+      let o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = t; o.frequency.value = f; o.connect(g); g.connect(this.ctx.destination);
+      g.gain.setValueAtTime(v, this.ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001, this.ctx.currentTime + d);
+      o.start(); o.stop(this.ctx.currentTime + d);
+    } catch (e) {}
+  },
+  shoot() { this.play(900, 'square', .08, .04); },
+  explode() { this.play(80, 'sawtooth', .25, .15); },
+  buy() { this.play(1400, 'sine', .18, .15); },
+  warn() { this.play(120, 'square', .4, .25); },
+  combo() { this.play(1800, 'triangle', .12, .1); },
+  dash() { this.play(300, 'sawtooth', .15, .1); },
+};
+
+/* ================================================================
+   5. DOM CACHE — 一次性快取所有 DOM 節點
+   ================================================================ */
+const $ = id => document.getElementById(id);
+const DOM = {};
+(function cacheDOM() {
+  for (let id of ['mainMenu','menuMain','modeSelect','charSelect','charContainer','charConfirmMsg',
+    'gameWrapper','gc','hMode','hScore','hRes','hHp','hAmmo','hExp','bossHpWrap','bossHpFill',
+    'wallHpWrap','wallHpFill','superInfo','comboInfo','bossWarn','levelUpText','skillText',
+    'resultOverlay','pauseOverlay','btnShop','btnQuit','btnRestart','controlsHint','shopModal',
+    'shopMoney','shopExp','shopContent','btnCloseShop','btnBattle','btnCharSelect','btnBackMode','btnBackChar']) {
+    DOM[id] = $(id);
+  }
+})();
+
+/* ================================================================
+   6. OFFSCREEN PRE-RENDER — 離屏 Canvas 預渲染靜態圖形
+   ================================================================ */
+const offCache = {};
+function createOffCanvas(w, h, key, drawFn) {
+  let cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  let c = cv.getContext('2d'); drawFn(c, w, h); offCache[key] = cv;
+}
+
+// 戰機外型 (預渲染所有角色顏色)
+for (let k in CHARS) {
+  let color = CHARS[k].color;
+  createOffCanvas(60, 85, 'ship_'+k, (c, w, h) => {
+    let cx = w / 2, cy = 0, ww = 60, hh = 75;
+    c.fillStyle = color;
+    c.beginPath();
+    c.moveTo(cx, cy); c.lineTo(cx + 4, cy + 18); c.lineTo(cx + 8, cy + 28); c.lineTo(cx + 16, cy + 38);
+    c.lineTo(ww, cy + hh - 14); c.lineTo(cx + 20, cy + hh - 8); c.lineTo(cx + 18, cy + hh);
+    c.lineTo(cx + 4, cy + hh + 6); c.lineTo(cx, cy + hh + 10); c.lineTo(cx - 4, cy + hh + 6);
+    c.lineTo(cx - 18, cy + hh); c.lineTo(cx - 20, cy + hh - 8); c.lineTo(0, cy + hh - 14);
+    c.lineTo(cx - 16, cy + 38); c.lineTo(cx - 8, cy + 28); c.lineTo(cx - 4, cy + 18);
+    c.closePath(); c.fill();
+    c.fillStyle = 'rgba(200,230,255,.85)';
+    c.beginPath(); c.ellipse(cx, cy + 23, 3, 9, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#444';
+    c.beginPath(); c.moveTo(cx + 8, cy + hh - 30); c.lineTo(cx + 8, cy + hh - 4); c.lineTo(cx + 14, cy + hh - 4); c.lineTo(cx + 14, cy + hh - 24); c.fill();
+    c.beginPath(); c.moveTo(cx - 8, cy + hh - 30); c.lineTo(cx - 8, cy + hh - 4); c.lineTo(cx - 14, cy + hh - 4); c.lineTo(cx - 14, cy + hh - 24); c.fill();
+  });
+}
+
+// 砲塔外型
+createOffCanvas(40, 20, 'turretLight', (c) => { c.fillStyle = '#334'; c.fillRect(0, 0, 40, 20); });
+createOffCanvas(40, 20, 'turretHeavy', (c) => { c.fillStyle = '#300'; c.fillRect(0, 0, 40, 20); });
+
+// 星星背景 (960x720)
+let starsBG = null;
+function ensureStarsBG() {
+  if (starsBG) return starsBG;
+  starsBG = document.createElement('canvas'); starsBG.width = W; starsBG.height = H;
+  let c = starsBG.getContext('2d');
+  c.fillStyle = '#050515'; c.fillRect(0, 0, W, H);
+  c.fillStyle = 'rgba(255,255,255,.12)';
+  for (let i = 0; i < 40; i++) c.fillRect(rand(0, W), rand(0, H), 1, 1);
+  return starsBG;
+}
+
+/* ================================================================
+   7. INPUT MANAGER — 鍵盤輸入管理
+   ================================================================ */
+class InputMgr {
+  constructor() { this._keys = new Set(); this._actions = {}; this._onKeyDown = null; this._onKeyUp = null; }
+  bind(ctx) {
+    this._onKeyDown = e => {
+      this._keys.add(e.key);
+      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+      if (ctx._handleKey) ctx._handleKey(e);
+    };
+    this._onKeyUp = e => { this._keys.delete(e.key); };
+    window.addEventListener('keydown', this._onKeyDown);
+    window.addEventListener('keyup', this._onKeyUp);
+  }
+  unbind() { window.removeEventListener('keydown', this._onKeyDown); window.removeEventListener('keyup', this._onKeyUp); }
+  isDown(k) { return this._keys.has(k); }
+  isShoot() { return this._keys.has(' ') || this._keys.has('Space'); }
+}
+
+/* ================================================================
+   8. STAGE SYSTEM — 關卡腳本驅動
+   ================================================================ */
+/* 敵人行爲模式 factory */
+const EnemyBehaviour = {
+  straight: () => ({ type:'straight' }),
+  zigzag: () => ({ type:'zigzag', phase: 0, amp: 60, freq: .03 }),
+  rush: () => ({ type:'rush', phase: 0, speedUp: 0 }),
+  sniper: () => ({ type:'sniper', shootTimer: 120 }),
+  splitter: () => ({ type:'splitter', hpThreshold: .5, split: !1 }),
+};
+
+class StageSystem {
+  constructor(mode) {
+    this.mode = mode;
+    this.level = LEVELS[mode];
+    this.stage = 1; this.stageKills = 0; this.stageGoal = 20;
+    this.bossRushKills = 0; this.finalSpawned = !1; this.bossActive = !1;
+    this.spawnTimer = 0; this.diffMult = 1;
+  }
+
+  /** 每幀呼叫，回傳是否該 spawn */
+  update(enemies, frameCount) {
+    this.spawnTimer++;
+    if (this.mode === 'CAMPAIGN') {
+      if (!this.bossActive) {
+        if (this.stageKills < this.stageGoal) {
+          let interval = Math.max(12, 48 - this.diffMult * 2);
+          if (this.spawnTimer > interval) { this.spawnTimer = 0; return this._buildWave(); }
+        } else { this.spawnTimer = 0; this.bossActive = !0; return this._buildBoss(this.stage % 3 === 0); }
+      }
+    } else if (this.mode === 'BOSS_RUSH') {
+      if (enemies.length === 0 && this.spawnTimer > 40) {
+        this.spawnTimer = 0;
+        if (this.bossRushKills < (this.level.bossCount || 10)) return this._buildBoss(!1);
+        else if (!this.finalSpawned) { this.finalSpawned = !0; return this._buildBoss(!1, !0); }
+      }
+    }
+    return null;
+  }
+
+  /** 根據關卡腳本構建一般波次 */
+  _buildWave() {
+    let w = { enemies: [] }, m = this.diffMult;
+    // 難度遞增加入特殊敵人
+    let specialChance = clamp(.05 + this.stage * .01, .05, .3);
+    let n = this.stage >= 5 ? randInt(1, clamp(this.stage, 1, 4)) : 1;
+    for (let i = 0; i < n; i++) w.enemies.push(this._makeEnemy(rand(0, 1) < specialChance));
+    return w;
+  }
+
+  _buildBoss(isBig, isSuper = !1) {
+    let w = { enemies: [] }, m = this.diffMult;
+    if (this.mode === 'BOSS_RUSH') m *= 2;
+    let e = enemyPool.get();
+    let hpMul = isSuper ? 12 : (isBig ? 8 : 1);
+    e.x = rand(W * .05, W * .7);
+    e.y = -(isSuper ? 280 : isBig ? 160 : 100);
+    e.w = isSuper ? 280 : isBig ? 160 : 100;
+    e.h = isSuper ? 200 : isBig ? 120 : 70;
+    e.hp = e.maxHp = isSuper ? 36000 * m * hpMul : 12000 * m * hpMul;
+    e.speed = isSuper ? .6 : isBig ? 1.2 : 2; e.moveDir = 1; e.shootTimer = 60; e.shootCD = isBig || isSuper ? 30 : 55;
+    e.dmg = isSuper ? 2000 : isBig ? 600 : 350;
+    e.isBoss = !0; e.isBigBoss = isBig; e.isSuperBoss = isSuper;
+    e.isSkill = !1; e.color = isSuper ? '#900' : isBig ? '#400' : '#f80'; e.alive = !0; e.flashTimer = 0;
+    /* boss animation properties */
+    e.animTimer = 0; e.animFrame = 0; e.defeatAnim = 0; e.defeatAnimMax = 60; e.victoryAnim = !1;
+    w.enemies.push(e); w.isBoss = !0; w.isSuper = isSuper;
+    return w;
+  }
+
+  _makeEnemy(special) {
+    let e = enemyPool.get(), m = this.diffMult;
+    if (special) {
+      let t = randInt(0, 4); // 特殊敵人類型
+      e.w = 34; e.h = 25; e.hp = e.maxHp = 200 * m * 3; e.dmg = 50; e.isSkill = !0; e.isBoss = !1; e.alive = !0;
+      switch (t) {
+        case 0: e.color = '#fff'; e.behaviour = EnemyBehaviour.zigzag(); break;          // 蛇行
+        case 1: e.color = '#f0f'; e.behaviour = EnemyBehaviour.rush(); e.speed = .8; break; // 衝刺型
+        case 2: e.color = '#0ff'; e.behaviour = EnemyBehaviour.sniper(); e.speed = .6; break; // 狙擊手
+        case 3: e.color = '#ff0'; e.behaviour = EnemyBehaviour.splitter(); break;         // 分裂型
+        case 4: e.color = '#f00'; e.behaviour = EnemyBehaviour.straight(); break;         // 一般特殊
+      }
+    } else {
+      e.w = 34; e.h = 25; e.hp = e.maxHp = 180 * m; e.dmg = 40; e.isSkill = !1; e.isBoss = !1;
+      e.color = '#f33'; e.alive = !0; e.behaviour = null;
+    }
+    e.speed = e.speed || 1.5 + Math.random() * 1.5;
+    e.x = rand(0, W - e.w); e.y = -e.h; e.flashTimer = 0; e.isBigBoss = !1; e.isHugeBoss = !1; e.isSuperBoss = !1;
+    return e;
+  }
+
+  onEnemyKilled(e) {
+    if (this.mode === 'CAMPAIGN') {
+      if (e.isBoss) {
+        this.stage++; this.stageKills = 0; this.stageGoal = Math.floor(this.stageGoal * 1.18); this.bossActive = !1;
+        if (this.stage % 10 === 0) { this.diffMult *= 8; return { bigPowerUp: !0 }; }
+        else this.diffMult += .4;
+      } else this.stageKills++;
+    } else if (this.mode === 'BOSS_RUSH' && e.isBoss) {
+      if (e.isSuperBoss) return { victory: !0 };
+      else this.bossRushKills++;
+    }
+    return {};
+  }
+}
+
+/* ================================================================
+   9. RENDERER — 專注渲染
+   ================================================================ */
+class Renderer {
+  constructor(canvas) { this.c = canvas.getContext('2d'); this.w = W; this.h = H; this.frame = 0; }
+
+  draw(g) {
+    this.frame++;
+    let c = this.c, sx = 0, sy = 0;
+    if (g.screenShake > 0) { sx = (Math.random() - .5) * g.screenShake; sy = (Math.random() - .5) * g.screenShake; }
+    c.save(); c.translate(sx, sy);
+
+    // 背景
+    c.drawImage(ensureStarsBG(), 0, 0);
+
+    // 城牆
+    this._drawWall(c, g);
+
+    // 砲塔
+    for (let t of g.turrets) this._drawTurret(c, t);
+
+    // 敵人
+    for (let e of g.enemies) { if (!e.alive) continue; this._drawEnemy(c, e, this.frame); }
+
+    // 粒子
+    particlePool.eachAlive(p => this._drawParticle(c, p));
+
+    // 玩家
+    this._drawPlayer(c, g.player);
+
+    // 子彈
+    bulletPool.eachAlive(b => this._drawBullet(c, b));
+
+    c.restore();
+  }
+
+  _drawWall(c, g) {
+    let f = g.wallFlash > 0 ? Math.sin(g.wallFlash * 2) * .3 : .3;
+    let r = g.wall.hp < g.wall.maxHp * .3 ? 40 + Math.floor(f * 200) : 40;
+    c.fillStyle = g.wall.hp < g.wall.maxHp * .3 ? `rgba(255,${r},${r},.4)` : '#333';
+    c.fillRect(0, WALL_Y, W, 50);
+    c.strokeStyle = '#555'; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(0, WALL_Y + 16); c.lineTo(W, WALL_Y + 16);
+    c.moveTo(0, WALL_Y + 34); c.lineTo(W, WALL_Y + 34); c.stroke();
+  }
+
+  _drawTurret(c, t) {
+    if (t.heavy) {
+      /* heavy turret sprite sheet */
+      if (heavyTurretImg && heavyTurretImg.complete) {
+        let row, col;
+        if (t.deathAnim > 0) {
+          /* Row 3: DEATH animation */
+          row = HT_ROWS.DEATH;
+          col = Math.min(3, Math.floor((t.deathAnimMax - t.deathAnim) / (t.deathAnimMax / HT_FRAMES_PER_ROW)));
+        } else if (t.overheat > 0) {
+          /* Row 2: OVERHEAT animation (first 3s of cooldown) */
+          row = HT_ROWS.OVERHEAT;
+          col = Math.floor((t.animTimer || 0) / 10) % HT_FRAMES_PER_ROW;
+        } else if (t.firing > 0) {
+          /* Row 1: FIRE animation */
+          row = HT_ROWS.FIRE;
+          col = Math.min(3, Math.floor((t.fireAnimMax - t.firing) / (t.fireAnimMax / HT_FRAMES_PER_ROW)));
+        } else {
+          /* Row 0: IDLE animation (loop) */
+          row = HT_ROWS.IDLE;
+          col = Math.floor((t.animTimer || 0) / 12) % HT_FRAMES_PER_ROW;
+        }
+        c.drawImage(heavyTurretImg,
+          col * HT_FRAME_W, row * HT_FRAME_H, HT_FRAME_W, HT_FRAME_H,
+          t.x - 32, t.y - 32, 64, 64
+        );
+      }
+      /* heavy turret HP bar */
+      let pct = Math.max(0, t.hp / t.maxHp);
+      c.fillStyle = '#300'; c.fillRect(t.x - 30, t.y - 44, 60, 6);
+      c.fillStyle = pct > .5 ? '#0ff' : (pct > .25 ? '#ff0' : '#f00');
+      c.fillRect(t.x - 30, t.y - 44, 60 * pct, 6);
+    } else {
+      /* light turret - keep existing drawing */
+      if (!offCache.turretLight) return;
+      c.save(); c.translate(t.x, t.y);
+      c.drawImage(offCache.turretLight, -20, -10);
+      c.fillStyle = '#777';
+      c.beginPath(); c.arc(0, 0, 14, 0, Math.PI * 2); c.fill();
+      c.rotate(t.angle + Math.PI / 2);
+      c.fillStyle = '#ccc'; c.fillRect(-5, -30, 10, 30);
+      c.restore();
+    }
+  }
+
+  _drawEnemy(c, e, frame) {
+    if (e.isBoss) {
+      try {
+        /* select sprite based on boss size */
+        let img = e.isSuperBoss ? bossSImg : (e.isHugeBoss ? bossHImg : (e.isBigBoss ? bossLim : bossImg));
+        let fw = e.isSuperBoss ? BOSSS_FRAME_W : (e.isHugeBoss ? BOSSH_FRAME_W : (e.isBigBoss ? BOSSL_FRAME_W : BOSS_FRAME_W));
+        let fh = e.isSuperBoss ? BOSSS_FRAME_H : (e.isHugeBoss ? BOSSH_FRAME_H : (e.isBigBoss ? BOSSL_FRAME_H : BOSS_FRAME_H));
+        let fpr = e.isSuperBoss ? BOSSS_FRAMES_PER_ROW : (e.isHugeBoss ? BOSSH_FRAMES_PER_ROW : (e.isBigBoss ? BOSSL_FRAMES_PER_ROW : BOSS_FRAMES_PER_ROW));
+
+        if (img && img.complete) {
+          /* sprite sheet drawing */
+          let row = Math.floor((e.animFrame || 0) / fpr);
+          let col = (e.animFrame || 0) % fpr;
+
+          c.drawImage(img,
+            col * fw, row * fh, fw, fh,
+            e.x, e.y, e.w, e.h
+          );
+
+          /* HP bar */
+          let pct = Math.max(0, e.hp / e.maxHp);
+          c.fillStyle = '#f00'; c.fillRect(e.x, e.y - 12, e.w, 6);
+          c.fillStyle = pct < .5 ? '#fa0' : '#0f0'; c.fillRect(e.x, e.y - 12, e.w * pct, 6);
+        } else {
+          /* fallback: rectangle drawing */
+          this._drawBossFallback(c, e, frame);
+        }
+      } catch (ex) {
+        console.warn('BOSS render error:', ex);
+        this._drawBossFallback(c, e, frame);
+      }
+    } else {
+      let col = e.flashTimer > 0 ? '#fff' : e.color;
+      if (e.isSkill) col = frame % 12 < 6 ? '#fff' : e.color;
+      c.fillStyle = col; c.beginPath(); c.moveTo(e.x, e.y); c.lineTo(e.x + e.w, e.y); c.lineTo(e.x + e.w / 2, e.y + e.h); c.closePath(); c.fill();
+      c.fillStyle = '#f00'; c.fillRect(e.x, e.y - 7, e.w, 3);
+      c.fillStyle = '#0f0'; c.fillRect(e.x, e.y - 7, e.w * Math.max(0, e.hp / e.maxHp), 3);
+    }
+  }
+
+  _drawBossFallback(c, e, frame) {
+    c.fillStyle = e.color;
+    c.fillRect(e.x, e.y, e.w, e.h);
+    let pct = Math.max(0, e.hp / e.maxHp);
+    c.fillStyle = '#f00'; c.fillRect(e.x, e.y - 12, e.w, 6);
+    c.fillStyle = pct < .5 ? '#fa0' : '#0f0'; c.fillRect(e.x, e.y - 12, e.w * pct, 6);
+  }
+
+  _drawParticle(c, p) {
+    if (p.text !== null) { c.fillStyle = p.textColor; c.font = 'bold 14px Arial'; c.fillText(p.text, p.x, p.y); }
+    else { c.fillStyle = p.color; c.beginPath(); c.arc(p.x, p.y, p.r, 0, Math.PI * 2); c.fill(); }
+  }
+
+  _drawPlayer(c, p) {
+    let key = 'ship_' + p.type, img = offCache[key];
+    if (!img) return;
+    let alpha = 1;
+    if (p.dashTimer > 0) {
+      // 衝刺殘影
+      for (let i = 1; i <= 3; i++) {
+        c.globalAlpha = .15 - i * .04;
+        c.drawImage(img, p.x - i * p.speedBoost / 2, p.y + i * 4);
+      }
+      if (Math.floor(p.dashTimer / 3) % 2 === 0) alpha = .4;
+    }
+    c.globalAlpha = alpha;
+    c.drawImage(img, p.x, p.y);
+
+    // 火焰
+    let fl = 10 + p.superStacks * 4;
+    c.fillStyle = `rgba(255,120,0,${.3 + Math.random() * .6})`;
+    c.fillRect(p.x + 36, p.y + 75, 7, fl); c.fillRect(p.x + 16, p.y + 75, 7, fl);
+    // 強化引擎紅光
+    if (p.superStacks > 0) {
+      let img2 = offCache['ship_'+p.type+'_boost'];
+      if (!img2) {
+        img2 = document.createElement('canvas'); img2.width = 60; img2.height = 85;
+        let cc = img2.getContext('2d'); cc.drawImage(img, 0, 0);
+        cc.fillStyle = '#a00';
+        cc.beginPath(); cc.moveTo(38, 45); cc.lineTo(38, 71); cc.lineTo(44, 71); cc.lineTo(44, 51); cc.fill();
+        cc.beginPath(); cc.moveTo(22, 45); cc.lineTo(22, 71); cc.lineTo(16, 71); cc.lineTo(16, 51); cc.fill();
+        offCache['ship_' + p.type + '_boost'] = img2;
+      }
+      c.drawImage(img2, p.x, p.y);
+    }
+    c.globalAlpha = 1;
+  }
+
+  _drawBullet(c, b) {
+    c.fillStyle = b.color;
+    if (b.type === 'HEAVY') {
+      /* wide energy beam */
+      c.fillStyle = 'rgba(100,200,255,0.7)';
+      c.fillRect(b.x - b.w / 2, b.y, b.w, b.h);
+      c.fillStyle = 'rgba(200,240,255,0.9)';
+      c.fillRect(b.x - b.w / 4, b.y, b.w / 2, b.h);
+      c.fillStyle = '#fff';
+      c.fillRect(b.x - 4, b.y, 8, b.h);
+    }
+    else if (!b.isEnemy && (b.type === 'HE' || b.type === 'HEAP')) { c.beginPath(); c.arc(b.x + b.w / 2, b.y + b.h / 2, b.w, 0, Math.PI * 2); c.fill(); }
+    else if (!b.isEnemy && b.type === 'CLUSTER') { c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(b.x + b.w, b.y); c.lineTo(b.x + b.w / 2, b.y + b.h); c.closePath(); c.fill(); }
+    else c.fillRect(b.x, b.y, b.w, b.h);
+  }
+}
+
+/* ================================================================
+   10. UI MANAGER — 快取 + 批量更新
+   ================================================================ */
+const UI = {
+  _prev: {},
+  updateHud(g) {
+    let p = g.player;
+    this._setText('hMode', '模式: ' + (g.mode === 'CAMPAIGN' ? '防禦戰役' : 'BOSS討伐'));
+    this._setText('hScore', '分數: ' + g.score);
+    this._setText('hRes', '資源: ' + g.res);
+    this._setText('hHp', '城牆: ' + Math.floor(g.wall.hp));
+    let ammo = AMMOS[p.ammo]; this._setText('hAmmo', '彈藥: ' + ammo.name);
+    DOM.hAmmo.style.color = ammo.color;
+    this._setText('hExp', '經驗: ' + g.exp + '/500');
+
+    DOM.wallHpFill.style.width = Math.max(0, (g.wall.hp / g.wall.maxHp) * 100) + '%';
+    DOM.wallHpWrap.style.display = g.wall.hp < g.wall.maxHp * .7 ? 'block' : 'none';
+
+    DOM.superInfo.innerHTML = '強化(Z): ' + p.superCharges + ' <small>(層:' + p.superStacks + ')</small>';
+
+    if (g.currentBoss) {
+      DOM.bossHpWrap.style.display = 'block';
+      DOM.bossHpFill.style.width = Math.max(0, (g.currentBoss.hp / g.currentBoss.maxHp) * 100) + '%';
+    } else DOM.bossHpWrap.style.display = 'none';
+
+    if (g.comboTimer > 0) {
+      DOM.comboInfo.classList.add('active');
+      DOM.comboInfo.textContent = 'COMBO x' + g.combo + ' (' + Math.floor(g.comboTimer / 60) + 's)';
+    } else DOM.comboInfo.classList.remove('active');
+  },
+  _setText(id, val) { if (this._prev[id] !== val) { DOM[id].textContent = val; this._prev[id] = val; } },
+  flash(id, t = 1500) { DOM[id].classList.add('show'); setTimeout(() => DOM[id].classList.remove('show'), t); },
+  showResult(type, msg) {
+    DOM.resultOverlay.classList.add('show', type === 'win' ? 'victory' : 'defeat');
+    DOM.resultOverlay.innerHTML = msg + '<br><span style="font-size:20px">點擊返回</span>';
+    DOM.resultOverlay.onclick = () => location.reload();
+  }
+};
+
+/* ================================================================
+   11. DAMAGE NUMBERS
+   ================================================================ */
+const dmgNums = [];
+function spawnDmgNum(x, y, val, color = '#fff') {
+  let el = document.createElement('div'); el.className = 'dmgNum'; el.textContent = val;
+  el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.color = color;
+  DOM.gameWrapper.appendChild(el); dmgNums.push({ el, life: 40 });
+}
+function updateDmgNums() {
+  for (let i = dmgNums.length - 1; i >= 0; i--) {
+    dmgNums[i].life--;
+    if (dmgNums[i].life <= 0) { dmgNums[i].el.remove(); dmgNums.splice(i, 1); }
+  }
+}
+
+/* ================================================================
+   12. SHOP SYSTEM
+   ================================================================ */
+const SHOP = {
+  game: null, open: !1,
+  show(g) { this.game = g; this.open = !0; this.render(); DOM.shopModal.classList.add('show'); g.paused = !0; },
+  hide(g) { this.open = !1; DOM.shopModal.classList.remove('show'); if (g) g.paused = !1; },
+  render() {
+    let g = this.game, sc = DOM.shopContent;
+    DOM.shopMoney.textContent = g.res; DOM.shopExp.textContent = g.exp; sc.innerHTML = '';
+
+    this._section(sc, '戰術升級');
+    this._item(sc, '火力+20', '提升傷害', 100, () => { g.player.baseDamage += 20; g.player.damage = g.player.baseDamage * Math.pow(1.5, g.player.superStacks); });
+    this._item(sc, '散射+1', '增加彈數(上限9)', 400, () => { if (g.player.bulletCount < 10) g.player.bulletCount++; });
+    this._item(sc, '城牆修復', '+500城牆HP', 80, () => { g.wall.hp = Math.min(g.wall.hp + 500, g.wall.maxHp); });
+    this._item(sc, '輕型砲塔', '自動攻擊', 600, () => { if (g.turrets.length < 10) { let l = g.turrets.length % 2 === 0; g.turrets.push({ x: l ? rand(20, 80) : W - rand(20, 80), y: H - 90, cool: 0, heavy: !1, angle: -Math.PI / 2 }); } });
+    this._item(sc, '重型砲塔', '能量炮｜擋傷｜限1台', 10000, () => {
+      let hasHeavy = g.turrets.some(t => t.heavy);
+      if (!hasHeavy) {
+        let p = g.player;
+        g.turrets.push({ x: p.x + p.w / 2, y: p.y - 16, cool: 0, heavy: !0, alive: !0, angle: -Math.PI / 2,
+          hp: 10000, maxHp: 10000, dmg: 5000, animTimer: 0, firing: 0, fireAnimMax: 20,
+          deathAnim: 0, deathAnimMax: 32, overheat: 0, overheatMax: 180 });
+      }
+    });
+
+    this._section(sc, '彈藥類型');
+    for (let k in AMMOS) { if (k === g.player.ammo) continue; let a = AMMOS[k]; this._item(sc, a.name, a.desc, a.cost || 0, () => { g.player.ammo = k; g.unlockedAmmo.add(k); this.render(); }, a.color); }
+    if (g.player.ammo !== 'STANDARD') { let i = document.createElement('div'); i.className = 'shop-section-title'; i.textContent = '已裝備: ' + AMMOS[g.player.ammo].name; i.style.color = AMMOS[g.player.ammo].color; sc.appendChild(i); }
+
+    this._section(sc, '切換戰機');
+    for (let k in CHARS) { if (k === g.player.type) continue; let ch = CHARS[k]; this._item(sc, ch.name, ch.desc, 0, () => { g.switchChar(k); this.render(); }, ch.color); }
+
+    this._section(sc, '經驗交易所');
+    let exDiv = document.createElement('div'); exDiv.className = 'shop-section-title'; exDiv.style.display = 'flex'; exDiv.style.gap = '8px'; exDiv.style.alignItems = 'center';
+    exDiv.innerHTML = '<span>兌換量:</span>';
+    [10, 50, 100, '全部'].forEach(v => { let qty = v === '全部' ? g.exp : v; let b = document.createElement('button'); b.className = 'btn sm'; b.textContent = v === '全部' ? v : v + 'XP'; b.onclick = () => { if (g.exp >= qty) { g.exp -= qty; g.gainRes(qty * 10); this.render(); } }; exDiv.appendChild(b); });
+    sc.appendChild(exDiv);
+  },
+  _section(sc, title) { let d = document.createElement('div'); d.className = 'shop-section-title'; d.textContent = title; sc.appendChild(d); },
+  _item(sc, name, desc, cost, action, color) {
+    let d = document.createElement('div'); d.className = 'shop-item';
+    d.innerHTML = `<div class="si-name" style="color:${color || '#fff'}">${name}</div><div class="si-desc">${desc}</div><div class="si-cost">${cost}R</div>`;
+    d.onclick = () => { if (this.game.res >= cost) { this.game.gainRes(-cost); action(); SND.buy(); this.render(); } };
+    sc.appendChild(d);
+  }
+};
+
+/* ================================================================
+   13. MENU
+   ================================================================ */
+let selectedChar = 'STANDARD', selectedMode = 'CAMPAIGN';
+const MENU = {
+  init() {
+    this.renderChars();
+    DOM.btnBattle.onclick = () => { DOM.menuMain.style.display = 'none'; DOM.modeSelect.classList.add('active'); };
+    DOM.btnCharSelect.onclick = () => { DOM.menuMain.style.display = 'none'; DOM.charSelect.classList.add('active'); };
+    DOM.btnBackMode.onclick = () => { DOM.modeSelect.classList.remove('active'); DOM.menuMain.style.display = ''; };
+    DOM.btnBackChar.onclick = () => { DOM.charSelect.classList.remove('active'); DOM.menuMain.style.display = ''; };
+    DOM.modeSelect.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { selectedMode = b.dataset.mode; this.startGame(); });
+  },
+  renderChars() {
+    DOM.charContainer.innerHTML = '';
+    for (let k in CHARS) {
+      let ch = CHARS[k], div = document.createElement('div');
+      div.className = 'char-card' + (selectedChar === k ? ' selected' : '');
+      div.innerHTML = `<div class="char-icon">&#9992;</div><div class="char-name" style="color:${ch.color}">${ch.name}</div><div class="char-desc">${ch.desc}</div>`;
+      div.onclick = () => { selectedChar = k; this.renderChars(); };
+      DOM.charContainer.appendChild(div);
+    }
+    DOM.charConfirmMsg.textContent = '已選: ' + CHARS[selectedChar].name;
+  },
+  startGame() {
+    DOM.mainMenu.classList.add('hidden'); DOM.gameWrapper.style.display = 'block';
+    new Game(selectedMode, selectedChar);
+  }
+};
+
+/* ================================================================
+   14. GAME — 精簡核心，委派給子系統
+   ================================================================ */
+class Game {
+  constructor(mode, charKey) {
+    this.mode = mode; this.paused = !1; this.gameOver = !1;
+    this.player = this._makePlayer(charKey);
+    this.wall = { hp: 2000, maxHp: 2000 };
+    this.enemies = []; this.turrets = [
+      { x: 20, y: H - 90, cool: 0, heavy: !1, angle: -Math.PI / 2 },
+      { x: W - 60, y: H - 90, cool: 0, heavy: !1, angle: -Math.PI / 2 }
+    ];
+
+    // == 子系統 ==
+    this.input = new InputMgr(); this.input.bind(this);
+    this.stage = new StageSystem(mode);
+    this.renderer = new Renderer(DOM.gc);
+    DOM.gc.width = W; DOM.gc.height = H;
+
+    // == 狀態 ==
+    this.level = 1; this.exp = 0; this.score = 0; this.res = 0;
+    this.combo = 0; this.comboTimer = 0; this.comboMax = 0;
+    this.screenShake = 0; this.wallFlash = 0; this.frameCount = 0;
+    this.currentBoss = null;
+    this.unlockedAmmo = new Set(['STANDARD']);
+
+    // == UI 綁定 ==
+    DOM.btnShop.onclick = () => SHOP.open ? SHOP.hide(this) : SHOP.show(this);
+    DOM.btnQuit.onclick = () => location.reload();
+    DOM.btnRestart.onclick = () => location.reload();
+    DOM.btnCloseShop.onclick = () => SHOP.hide(this);
+    DOM.shopModal.classList.remove('show');
+    DOM.resultOverlay.classList.remove('show', 'victory', 'defeat');
+    DOM.resultOverlay.style.display = 'none';
+    DOM.pauseOverlay.classList.remove('show');
+    DOM.bossHpWrap.style.display = 'none';
+    SND.init();
+    loadBossImage(function() {});
+    loadBossLImage(function() {});
+    loadBossHImage(function() {});
+    loadBossSImage(function() {});
+    loadHeavyTurretImage(function() {});
+    requestAnimationFrame(() => this._loop());
+  }
+
+  _handleKey(e) {
+    if (e.key === 'Shift' && !e.repeat && !this.paused) this._dash();
+    if (e.key.toLowerCase() === 'z' && !e.repeat) this._super();
+    if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && !e.repeat) {
+      if (SHOP.open) { SHOP.hide(this); return; }
+      this.paused = !this.paused; DOM.pauseOverlay.classList.toggle('show', this.paused);
+    }
+    if (e.key.toLowerCase() === 'b' && !e.repeat) { SHOP.open ? SHOP.hide(this) : SHOP.show(this); }
+    if (e.key.toLowerCase() === 'q') location.reload();
+    if (e.key.toLowerCase() === 'r') location.reload();
+  }
+
+  _makePlayer(charKey) {
+    let ch = CHARS[charKey];
+    return { type: charKey, x: W / 2 - 30, y: H - 120, w: 60, h: 75, speed: ch.speed, shootDelay: ch.delay, shootTimer: 0,
+      damage: 250 * ch.dmgMult, baseDamage: 250 * ch.dmgMult, bulletCount: 1, ammo: 'STANDARD',
+      superCharges: 1, superStacks: 0, superTimer: 0, dashCool: 0, dashTimer: 0, speedBoost: 0 };
+  }
+
+  switchChar(key) {
+    let p = this.player, ch = CHARS[key]; p.type = key; p.speed = ch.speed; p.shootDelay = ch.delay;
+    p.damage = p.baseDamage = 250 * ch.dmgMult; p.bulletCount = 1; p.ammo = 'STANDARD';
+    if (p.superStacks > 0) p.damage = p.baseDamage * Math.pow(1.5, p.superStacks);
+    DOM.skillText.textContent = '切換: ' + ch.name; DOM.skillText.style.color = '#fff'; UI.flash('skillText');
+  }
+
+  _dash() { if (this.player.dashCool > 0) return; let p = this.player; p.dashTimer = 15; p.dashCool = 90; p.speedBoost = 18; SND.dash(); this._spawnDashParticles(); }
+  _super() {
+    let p = this.player; if (p.superCharges <= 0 || p.superTimer > 0) return;
+    p.superCharges--; p.superStacks = Math.min(p.superStacks + 1, 5); p.superTimer = 540;
+    p.damage = p.baseDamage * Math.pow(1.5, p.superStacks);
+    SND.warn(); DOM.skillText.textContent = '強化 x' + p.superStacks + ' (' + Math.pow(1.5, p.superStacks).toFixed(1) + '倍)'; DOM.skillText.style.color = '#0f0'; UI.flash('skillText');
+  }
+
+  /* ============================================================ */
+  _loop() {
+    if (!this.gameOver) {
+      requestAnimationFrame(() => this._loop());
+      if (!this.paused && !SHOP.open) { this._update(); }
+      this.renderer.draw(this);
+    }
+  }
+
+  _update() {
+    this.frameCount++;
+    let p = this.player;
+
+    // -- 計時器 --
+    if (p.dashTimer > 0) { p.dashTimer--; if (p.dashTimer <= 0) p.speedBoost = 0; }
+    if (p.dashCool > 0) p.dashCool--;
+    if (p.superTimer > 0) { p.superTimer--; if (p.superTimer <= 0) { p.superStacks = 0; p.damage = p.baseDamage; } }
+    if (this.comboTimer > 0) { this.comboTimer--; if (this.comboTimer <= 0) this.combo = 0; }
+    if (this.screenShake > 0) this.screenShake--;
+    if (this.wallFlash > 0) this.wallFlash--;
+
+    // -- 玩家移動 --
+    let spd = p.speed + p.speedBoost;
+    let inp = this.input;
+    if (inp.isDown('ArrowLeft')) p.x = clamp(p.x - spd, 0, W - p.w);
+    if (inp.isDown('ArrowRight')) p.x = clamp(p.x + spd, 0, W - p.w);
+    if (inp.isDown('ArrowUp')) p.y = clamp(p.y - spd, 0, WALL_Y - p.h + 20);
+    if (inp.isDown('ArrowDown')) p.y = clamp(p.y + spd, 0, WALL_Y - p.h + 20);
+
+    // -- 重型砲塔跟隨 --
+    let heavyTurret = this.turrets.find(t => t.heavy && t.alive && t.deathAnim <= 0);
+    if (heavyTurret && heavyTurret.hp > 0) {
+      heavyTurret.x = p.x + p.w / 2;
+      heavyTurret.y = p.y - 16;
+    }
+
+    // -- 射擊 --
+    if (inp.isShoot() && p.shootTimer <= 0) {
+      this._spawnBullets(); p.shootTimer = clamp(Math.floor(p.shootDelay / (1 + p.superStacks * 0.3)), 1, 99);
+    }
+    if (p.shootTimer > 0) p.shootTimer--;
+
+    // -- 關卡系統: 敵人生成 --
+    let wave = this.stage.update(this.enemies, this.frameCount);
+    if (wave) {
+      for (let e of wave.enemies) this.enemies.push(e);
+      if (wave.isBoss) {
+        if (wave.isSuper) { DOM.bossWarn.textContent = '超級BOSS - 終極毀滅者'; UI.flash('bossWarn', 3000); }
+        else { UI.flash('bossWarn', 2500); }
+      }
+      SND.warn();
+    }
+
+    let ea = this.enemies;
+
+    // === 子彈更新 ===（homing disabled — 日後再擴充）
+    bulletPool.eachAlive(b => {
+      b.x += b.vx; b.y += b.vy;
+      // cluster 分裂
+      if (b.type === 'CLUSTER' && b.y < H / 2 && !b.split) {
+        b.split = !0;
+        for (let k = 0; k < 4; k++) { let nb = bulletPool.get(); nb.x = b.x; nb.y = b.y; nb.vx = (Math.random() - .5) * 10; nb.vy = -5 - Math.random() * 5; nb.w = 4; nb.h = 10; nb.dmg = b.dmg * .5; nb.color = '#0fa'; nb.type = 'STANDARD'; nb.isEnemy = !1; }
+        bulletPool.recycle(b); SND.shoot(); return;
+      }
+      if (b.x < -50 || b.x > W + 50 || b.y < -50 || b.y > H + 50) { bulletPool.recycle(b); return; }
+      if (!b.isEnemy) {
+        for (let j = ea.length - 1; j >= 0; j--) { let e = ea[j]; if (!e.alive) continue;
+          if (aabb(b, e)) {
+            e.hp -= b.dmg; e.flashTimer = 4;
+            if (b.aoe > 0) this._explosion(b.x, b.y, b.aoe, b.dmg * .5);
+            if (inp.isShoot()) spawnDmgNum(b.x, b.y, Math.floor(b.dmg), b.color);
+            if (b.pierce > 0) b.pierce--; else { bulletPool.recycle(b); }
+            if (e.hp <= 0) this._killEnemy(j);
+            break;
+          }
+        }
+      } else { if (b.y >= WALL_Y) { let ht = this.turrets.find(t => t.heavy && t.alive && t.deathAnim <= 0 && t.hp > 0); if (ht) { ht.hp -= b.dmg; spawnDmgNum(b.x, b.y, '-' + Math.floor(b.dmg), '#f33'); if (ht.hp <= 0) { ht.deathAnim = ht.deathAnimMax || 32; }} else { this.wall.hp -= b.dmg; this.wallFlash = 8; this.screenShake = 6; spawnDmgNum(b.x, WALL_Y + 10, '-' + Math.floor(b.dmg), '#f33'); if (this.wall.hp <= 0) this._gameOver(); } bulletPool.recycle(b); } }
+    });
+
+    // === 敵人更新 ===
+    for (let i = ea.length - 1; i >= 0; i--) { let e = ea[i];
+      if (!e.alive) { ea.splice(i, 1); continue; }
+      if (e.flashTimer > 0) e.flashTimer--;
+      if (e.isBoss) { this._updateBoss(e, i); }
+      else { this._updateEnemy(e, i); }
+    }
+    // === 砲塔 ===
+    for (let t of this.turrets) this._updateTurret(t);
+    // === BOSS ===
+    this.currentBoss = null;
+    for (let e of ea) { if (e.alive && e.isBoss) { this.currentBoss = e; break; } }
+
+    updateDmgNums(); UI.updateHud(this);
+  }
+
+  _updateBoss(e, idx) {
+    /* animation timer */
+    e.animTimer = (e.animTimer || 0) + 1;
+
+    /* defeated animation (play once, slow) */
+    if (e.defeatAnim && e.defeatAnim > 0) {
+      e.defeatAnim--;
+      if (e.isSuperBoss || e.isHugeBoss) {
+        e.animFrame = Math.floor((e.defeatAnimMax - e.defeatAnim) / 15) % 4;
+      } else {
+        /* row 2: frames 8,9,10 (only 3 frames) */
+        e.animFrame = 8 + Math.min(2, Math.floor((e.defeatAnimMax - e.defeatAnim) / 20));
+      }
+      /* keep boss visible during defeat animation */
+      e.alive = !0;
+      if (e.defeatAnim <= 0) { this._killEnemy(idx); return; }
+      return;
+    }
+
+    /* trigger defeat animation when HP <= 0 */
+    if (e.hp <= 0 && !e.defeatAnim) {
+      e.defeatAnim = e.defeatAnimMax || 60;
+      return;
+    }
+
+    /* normal movement */
+    if (e.y < 50) e.y += 2;
+    else { e.x += e.speed * e.moveDir; if (e.x <= 0 || e.x >= W - e.w) e.moveDir *= -1; }
+    if (e.shootTimer > 0) e.shootTimer--;
+    else { e.shootTimer = e.shootCD; this._bossShoot(e); }
+
+    /* update animation frame based on HP */
+    if (e.isSuperBoss || e.isHugeBoss) {
+      /* huge/super boss: single 4-frame loop, no HP-based stage transition */
+      e.animFrame = Math.floor(e.animTimer / 12) % 4;
+    } else if (e.hp < e.maxHp * 0.5 && e.hp > 0) {
+      /* stage 2: row 1, frames 4-7 */
+      e.animFrame = Math.floor(e.animTimer / 12) % 4 + 4;
+    } else if (e.hp > 0) {
+      /* stage 1: row 0, frames 0-3 */
+      e.animFrame = Math.floor(e.animTimer / 12) % 4;
+    }
+  }
+
+  _updateEnemy(e, idx) {
+    let beh = e.behaviour;
+    if (beh) {
+      e.movePhase = (e.movePhase || 0) + 1;
+      if (beh.type === 'zigzag') { e.x += Math.sin(e.movePhase * .03) * 3; }
+      else if (beh.type === 'rush') {
+        if (e.y < H * .6) e.speed = 6; else e.speed = 1;
+      }
+      else if (beh.type === 'sniper' && e.y > H * .15 && e.y < H * .7) {
+        if (e.movePhase % 90 === 0) { // 狙擊
+          let nb = bulletPool.get(); nb.x = e.x + e.w / 2; nb.y = e.y + e.h;
+          nb.vx = 0; nb.vy = 6; nb.w = 6; nb.h = 10; nb.dmg = 30; nb.isEnemy = !0; nb.color = '#0ff';
+        }
+      }
+    }
+    e.y += e.speed;
+    if (e.y + e.h >= WALL_Y) { let ht = this.turrets.find(t => t.heavy && t.alive && t.deathAnim <= 0 && t.hp > 0); if (ht) { ht.hp -= e.dmg; this.wallFlash = 5; if (ht.hp <= 0) { ht.deathAnim = ht.deathAnimMax || 32; }} else { this.wall.hp -= e.dmg; this.wallFlash = 5; if (this.wall.hp <= 0) this._gameOver(); } enemyPool.recycle(e); this.enemies.splice(idx, 1); }
+  }
+
+  _bossShoot(boss) {
+    let enr = boss.hp < boss.maxHp * .5, n = enr ? 7 : 3, spd = enr ? 10 : 8;
+    let a = Math.atan2(WALL_Y - boss.y - boss.h, W / 2 - boss.x - boss.w / 2);
+    for (let i = -Math.floor(n / 2); i <= Math.floor(n / 2); i++) {
+      let nb = bulletPool.get(); nb.x = boss.x + boss.w / 2; nb.y = boss.y + boss.h;
+      nb.vx = cosDeg(Math.round(a * 180 / Math.PI + i * 14)) * spd;
+      nb.vy = sinDeg(Math.round(a * 180 / Math.PI + i * 14)) * spd;
+      nb.w = enr ? 12 : 8; nb.h = enr ? 24 : 16; nb.dmg = enr ? 60 : 40; nb.color = enr ? '#ff0' : '#f33'; nb.isEnemy = !0; nb.pierce = 0; nb.aoe = 0;
+    }
+    if (enr) { for (let i = 0; i < 3; i++) { let nb = bulletPool.get(); nb.x = boss.x + boss.w / 2; nb.y = boss.y + boss.h; nb.vx = (Math.random() - .5) * 6; nb.vy = 4 + Math.random() * 4; nb.w = 6; nb.h = 10; nb.dmg = 25; nb.color = '#f80'; nb.isEnemy = !0; } }
+  }
+
+  _spawnBullets() {
+    SND.shoot(); let p = this.player, ch = CHARS[p.type];
+    let n = p.bulletCount, spread = n > 1 ? Math.min(25, (n - 1) * 3) : 0;
+    let sa = -90 - spread / 2, step = n > 1 ? spread / (n - 1) : 0;
+    let col = p.superStacks > 0 ? '#f00' : AMMOS[p.ammo].color;
+    let a = AMMOS[p.ammo];
+    for (let i = 0; i < n; i++) {
+      let deg = sa + step * i, spd = 16;
+      let nb = bulletPool.get(); nb.x = p.x + 30; nb.y = p.y;
+      nb.vx = cosDeg(deg) * spd; nb.vy = sinDeg(deg) * spd;
+      nb.w = p.superStacks > 2 ? 8 : 4; nb.h = 14;
+      nb.dmg = p.damage * (a.dmg || 1); nb.color = col; nb.type = p.ammo;
+      nb.pierce = a.pierce || 0; nb.aoe = a.aoe || 0; nb.isHoming = !1; nb.isEnemy = !1; nb.split = !1;
+    }
+  }
+
+  _updateTurret(t) {
+    /* heavy turret */
+    if (t.heavy) {
+      if (!t.alive) return;
+      t.animTimer = (t.animTimer || 0) + 1;
+      /* death animation */
+      if (t.deathAnim > 0) {
+        t.deathAnim--;
+        if (t.deathAnim <= 0) { t.alive = !1; }
+        return;
+      }
+      if (t.hp <= 0) {
+        t.deathAnim = t.deathAnimMax || 32;
+        return;
+      }
+      /* firing animation countdown */
+      if (t.firing > 0) { t.firing--; }
+      /* overheat cooldown */
+      if (t.overheat > 0) { t.overheat--; return; }
+      if (t.cool > 0) { t.cool--; return; }
+      /* auto-fire straight ahead */
+      t.firing = t.fireAnimMax || 20;
+      let hb = bulletPool.get();
+      hb.x = t.x - 24; hb.y = t.y - 64;
+      hb.vx = 0; hb.vy = -20;
+      hb.w = 48; hb.h = 24;
+      hb.dmg = t.dmg || 5000;
+      hb.color = '#8cf';
+      hb.type = 'HEAVY';
+      hb.isEnemy = !1;
+      hb.pierce = 99;
+      hb.aoe = 0;
+      hb.isHoming = !1;
+      SND.turretHeavy();
+      /* 5-sec cooldown (300 frames at 60fps) */
+      t.cool = 300;
+      t.overheat = t.overheatMax || 180;
+      return;
+    }
+    /* light turret (unchanged) */
+    if (t.cool > 0) t.cool--;
+    let ea = this.enemies, target = null;
+    for (let e of ea) { if (!e.alive) continue; if (t.heavy && e.isBoss) { target = e; break; } if (!target) target = e; }
+    if (target) {
+      let bx = target.x + target.w / 2, by = target.y + target.h / 2, dx = bx - t.x, dy = by - t.y, ds = Math.sqrt(dx * dx + dy * dy), time = ds / 14;
+      if (target.isBoss) bx += target.speed * target.moveDir * time; else by += target.speed * time;
+      t.angle = Math.atan2(by - t.y, bx - t.x);
+      if (t.cool <= 0) {
+        let nb = bulletPool.get(); nb.x = t.x; nb.y = t.y; nb.vx = Math.cos(t.angle) * 14; nb.vy = Math.sin(t.angle) * 14;
+        nb.w = t.heavy ? 8 : 4; nb.h = 10; nb.dmg = this.player.damage * (t.heavy ? 10 : .5); nb.color = t.heavy ? '#f55' : '#aaa'; nb.isEnemy = !1;
+        nb.pierce = 0; nb.aoe = AMMOS[this.player.ammo].aoe || 0; nb.type = this.player.ammo;
+        t.cool = clamp(Math.floor(this.player.shootDelay * (t.heavy ? 1.5 : .4)), 3, 60);
+      }
+    } else { let ta = -Math.PI / 2; if (Math.abs(t.angle - ta) > .1) t.angle += (ta - t.angle) * .08; }
+  }
+
+  _explosion(x, y, r, dmg) {
+    for (let e of this.enemies) { if (!e.alive) continue; let dx = e.x + e.w / 2 - x, dy = e.y + e.h / 2 - y; if (Math.sqrt(dx * dx + dy * dy) < r + e.w / 2) e.hp -= dmg; }
+    for (let i = 0; i < 8; i++) { let pr = particlePool.get(); pr.x = x; pr.y = y; pr.vx = (Math.random() - .5) * 6; pr.vy = (Math.random() - .5) * 6; pr.life = 20 + Math.random() * 10; pr.color = '#fa0'; pr.r = 2 + Math.random() * 2; }
+    SND.explode();
+  }
+
+  _killEnemy(idx) {
+    let e = this.enemies[idx], cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+    let rew = e.isBoss ? 400 : (e.isSkill ? 400 : 40);
+    if (e.isSuperBoss) rew = 5000;
+    else if (e.isHugeBoss) rew = 1600;
+    else if (e.isBigBoss) rew = 800;
+    rew = Math.floor(rew * (1 + this.combo * .15)); this.score += rew; this.gainRes(rew);
+    // 文字粒子
+    let pr = particlePool.get(); pr.x = cx; pr.y = cy; pr.text = '+' + rew; pr.textColor = '#fd0'; pr.life = 60;
+    // 爆炸粒子
+    for (let i = 0; i < 6; i++) { let pp = particlePool.get(); pp.x = cx; pp.y = cy; pp.vx = (Math.random() - .5) * 8; pp.vy = (Math.random() - .5) * 8; pp.life = 15 + Math.random() * 8; pp.color = e.isBoss ? '#f80' : '#f00'; pp.r = 1 + Math.random() * 3; }
+    // COMBO
+    this.combo++; this.comboTimer = 180; this.comboMax = Math.max(this.comboMax, this.combo);
+    if (this.combo % 10 === 0) SND.combo();
+    // 經驗
+    this.exp += e.isBoss ? 150 : 15;
+    if (this.exp >= 500) { this.exp -= 500; this.level++; this.wall.maxHp += 150; this.wall.hp = Math.min(this.wall.hp + 150, this.wall.maxHp); this.player.baseDamage += 8; this.player.damage = this.player.baseDamage * Math.pow(1.5, this.player.superStacks); UI.flash('levelUpText'); }
+    if (e.isSkill && !e.isBoss) this._skillDrop();
+
+    enemyPool.recycle(e); this.enemies.splice(idx, 1);
+
+    let result = this.stage.onEnemyKilled(e);
+    if (result.victory) { this.gameOver = !0; UI.showResult('win', '勝利!<br><small>擊殺:' + this.stage.bossRushKills + ' | COMBO:' + this.comboMax + '</small>'); }
+    if (result.bigPowerUp) { DOM.bossWarn.textContent = '難度暴增!'; UI.flash('bossWarn', 3000); }
+  }
+
+  _skillDrop() {
+    let r = Math.random(), txt = '';
+    if (r < .25) { this.wall.hp = this.wall.maxHp; txt = '城牆修復'; }
+    else if (r < .5) { this.player.bulletCount = Math.min(10, this.player.bulletCount + 1); txt = '彈數+1'; }
+    else if (r < .75) { this.player.superCharges = Math.min(this.player.superCharges + 1, 9); txt = '充能+1'; }
+    else { if (this.turrets.length < 8) { let l = this.turrets.length % 2 === 0; this.turrets.push({ x: l ? 50 : W - 50, y: H - 80, cool: 0, heavy: !1, angle: -Math.PI / 2 }); txt = '砲塔增援'; } else { this.gainRes(400); txt = '資源+400'; } }
+    DOM.skillText.textContent = txt; DOM.skillText.style.color = '#0f0'; UI.flash('skillText');
+  }
+
+  gainRes(a) { this.res += a; }
+
+  _gameOver() {
+    this.gameOver = !0; this.input.unbind();
+    UI.showResult('lose', '任務失敗<br><small>分數:' + this.score + ' | COMBO:' + this.comboMax + '</small>');
+  }
+
+  _spawnDashParticles() {
+    let p = this.player;
+    for (let i = 0; i < 6; i++) { let pp = particlePool.get(); pp.x = p.x + p.w / 2; pp.y = p.y + p.h / 2; pp.vx = (Math.random() - .5) * 4; pp.vy = (Math.random() - .5) * 4; pp.life = 12 + Math.random() * 6; pp.color = '#0ff'; pp.r = 1 + Math.random() * 2; }
+  }
+}
+
+/* ================================================================
+   15. INIT
+   ================================================================ */
+MENU.init();
+</script>
+</body>
+</html>

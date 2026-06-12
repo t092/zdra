@@ -1,0 +1,53 @@
+{
+  "skill_name": "sprite-sheet-integration",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "我有一張新的中型 BOSS 精靈圖放在 PIC/MediumBoss.png，尺寸是 512x512，每幀 128x128，總共 4x4 共 16 幀。我想在 BOSS Rush 模式中加入一隻中型 BOSS（第 5 隻），用這個精靈圖，價格給 600，HP 設為普通 BOSS 的 4 倍。中型 BOSS 的動畫跟普通 BOSS 一樣有 HP 階段切換（row 0 正常、row 1 半血、row 2 死亡），但幀率調快一點（每 8 幀換一張）。幫我在 js/src/*.js 和 game.html 都加上。",
+      "expected_output": "A new medium boss sprite tier is integrated into both js/src/*.js and game.html, with proper constants, loader, isMediumBoss flag, HP-phase animation, boss rush stage update, and reward 600.",
+      "files": [],
+      "expectations": [
+        "Adds MEDIUM_BOSS constants (FRAME_W=128, FRAME_H=128, FRAMES_PER_ROW=4) in core.js, renderer.js, and game.html",
+        "Adds loadBossMImage() loader in core.js and game.html with correct image path (../PIC/MediumBoss.png in core.js, PIC/MediumBoss.png in game.html)",
+        "Adds isMediumBoss:false to createEnemy() in core.js",
+        "Adds medium boss flag handling in _updateBoss (HP-phase switching with /8 frame rate)",
+        "Updates _drawEnemy to select mediumBossImg / MEDIUM_BOSS_FRAME_* when isMediumBoss",
+        "Updates stage-bossrush.js to spawn medium boss at position 5 with correct HP (4x normal)",
+        "Updates game.html onEnemyKilled to handle medium boss",
+        "Updates reward calculation: medium boss = 600",
+        "Same animation logic in both code paths (same frame timing, same HP phase switching)"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "我在 game.html 改了 BOSSL 精靈圖程式碼，把大型 BOSS 的幀數從 4 per row 改成 6 per row，frame size 也改了，但在 index.html 裡玩 BOSS Rush 時發現大型 BOSS 還是用舊的 4 per row 顯示，精靈圖全都錯位。幫我把 game.html 的修改同步到 js/src/*.js 那邊。",
+      "expected_output": "Changes are synced from game.html to js/src/*.js (core.js, renderer.js, game.js), specifically the BOSSL_FRAMES_PER_ROW update and any frame size changes.",
+      "files": [],
+      "expectations": [
+        "Identifies that game.html changes are NOT reflected in js/src/*.js",
+        "Reads game.html to extract the actual BOSSL constant values",
+        "Updates js/src/core.js BOSSL constants to match game.html",
+        "Updates js/src/renderer.js BOSSL constants to match game.html",
+        "Verifies both code paths produce identical behavior",
+        "Documents the architecture difference (game.html is standalone, not the primary path)"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "我想在遊戲裡新增一個「超級 BOSS」分級，比 HUGE BOSS 還大。精靈圖是 PIC/SuperBoss.png，1024x1024，每幀 512x512，總共 2x2 共 4 幀（跟 HUGE 一樣單純循環，沒有 HP 階段切換）。只在 BOSS Rush 最後一隻出現（取代 HUGE）。HP 是 HUGE 的 3 倍（36000*m*12），獎勵 5000。幫我把 js/src/*.js 和 game.html 都改好。",
+      "expected_output": "A new Super BOSS tier is added with IS_SUPER_BOSS flag, replacing HUGE as the final boss in BOSS Rush. Both code paths updated.",
+      "files": [],
+      "expectations": [
+        "Adds SUPER_BOSS constants (FRAME_W=512, FRAME_H=512, FRAMES_PER_ROW=2) in core.js, renderer.js, game.html",
+        "Adds loadBossSImage() loader with both path variants",
+        "Adds isSuperBoss flag to enemy factory",
+        "Adds super boss animation (simple 4-frame loop, same as HUGE, no HP phase switching)",
+        "Updates stage-bossrush.js: isHugeBoss=false, isSuperBoss=isFinal for the last boss",
+        "Updates _drawEnemy with isSuperBoss ternary chain",
+        "Updates reward: super boss = 5000",
+        "Updates game.html _buildBoss and onEnemyKilled",
+        "All constants AND animation logic present in BOTH code paths"
+      ]
+    }
+  ]
+}

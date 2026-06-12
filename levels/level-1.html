@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>關卡1 - 防禦戰役</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body style="display:block;height:auto;background:transparent">
+<div id="gameWrapper">
+  <canvas id="gc"></canvas>
+  <div id="hud">
+    <span class="hud-item" id="hMode">模式: 攻擊是最好的防禦</span>
+    <span class="hud-item" id="hScore">分數: 0</span>
+    <span class="hud-item" id="hRes" style="color:#fc0">資源: 0</span>
+    <span class="hud-item" id="hHp" style="color:#0f0">生命: 1000/1000</span>
+    <span class="hud-item" id="hAmmo">彈藥: 標準</span>
+    <span class="hud-item" id="hExp" style="color:#f80">經驗: 0/500</span>
+  </div>
+  <div id="bossHpWrap"><div id="bossHpFill"></div></div>
+  <div id="superInfo">強化(Z): 0 (層:0)</div>
+  <div id="comboInfo">COMBO x1</div>
+  <div id="bossWarn" class="overlay">BOSS來襲</div>
+  <div id="levelUpText" class="overlay">等級提升!</div>
+  <div id="skillText" class="overlay">獲得技能!</div>
+  <div id="resultOverlay" class="overlay victory">勝利!<br><span style="font-size:20px">點擊返回</span></div>
+  <div id="pauseOverlay" class="overlay">已暫停<br><span style="font-size:20px">按 Esc/P 繼續</span></div>
+  <button class="ctrl-btn" id="btnShop">商店 (B)</button>
+  <button class="ctrl-btn" id="btnQuit">退出 (Q)</button>
+  <button class="ctrl-btn" id="btnRestart">重來 (R)</button>
+  <div id="controlsHint">←↑↓→移動 | 空白射擊 | Z強化 | Shift衝刺 | P暫停 | B商店</div>
+  <div id="shopModal">
+    <h2 style="color:#0ff;margin-top:0">戰地商店</h2>
+    <div class="shop-header">
+      <span style="color:#fc0">資源: <b id="shopMoney">0</b></span>
+      <span style="color:#f80">經驗: <b id="shopExp">0</b></span>
+      <button class="btn sm accent" id="btnExchangeExp">兌換經驗 (1XP→10R)</button>
+    </div>
+    <div id="shopContent"></div>
+    <button class="btn sm" style="width:100%;margin-top:12px;background:rgba(255,0,0,.2);border-color:#f55;color:#f55" id="btnCloseShop">關閉 (Esc/B)</button>
+  </div>
+</div>
+
+<script src="../js/src/core.js"></script>
+<script src="../js/src/config.js"></script>
+<script src="../js/src/renderer.js"></script>
+<script src="../js/src/input.js"></script>
+<script src="../js/src/ui.js"></script>
+<script src="../js/src/shop.js"></script>
+<script src="../js/src/game.js"></script>
+<script src="../js/stages/stage-campaign.js"></script>
+<script>
+'use strict';
+
+/* get parent's character selection */
+var charKey = 'STANDARD';
+try {
+  if (window.parent && window.parent.selectedChar) charKey = window.parent.selectedChar;
+} catch(e) {}
+
+var DOM = createUIDOM();
+var stage = new StageCampaign();
+
+/* pre-load enemy sprites, turret image loads in background */
+loadEnemyImages(function() {
+  startGame();
+});
+loadLightTurretImage(function() {});
+
+function startGame() {
+  var game = new Game({
+    stageId: 'campaign',
+    stageSystem: stage,
+    charKey: charKey,
+    DOM: DOM
+  });
+
+  game._notifyParent = function(msg) {
+    try {
+      window.parent.postMessage(msg, '*');
+    } catch(e) {}
+  };
+}
+
+/* auto-focus the iframe for keyboard input */
+document.body.setAttribute('tabindex', '0');
+document.body.focus();
+document.body.onclick = function() { document.body.focus(); };
+</script>
+</body>
+</html>

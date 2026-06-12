@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>突擊飛龍 - 主畫面</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+/* index.html only overrides */
+#mainMenu .level-card { min-width: 200px; }
+#gameFrame.active + #mainMenu { display: none; }
+</style>
+</head>
+<body>
+
+<div id="mainMenu">
+  <div class="title">突擊飛龍</div>
+  <div class="subtitle">Dragon Fighter Z</div>
+
+  <!-- 主選單 -->
+  <div id="menuMain">
+    <div class="menu-grid">
+      <button class="btn" id="btnBattle">開始戰鬥</button>
+      <button class="btn accent" id="btnCharSelect">選擇戰機</button>
+    </div>
+  </div>
+
+  <!-- 選關畫面 -->
+  <div id="levelSelect">
+    <h3 style="margin-bottom:10px;font-size:18px">選擇關卡</h3>
+    <div class="level-grid" id="levelGrid"></div>
+    <p style="font-size:12px;color:#888;margin:4px 0" id="levelMsg"></p>
+    <button class="btn sm" id="btnBackLevel">返回</button>
+  </div>
+
+  <!-- 角色選擇 -->
+  <div id="charSelect">
+    <h3 style="margin-bottom:10px;font-size:18px">機庫</h3>
+    <div class="char-grid" id="charContainer"></div>
+    <p style="font-size:12px;color:#888;margin-top:8px" id="charConfirmMsg"></p>
+    <button class="btn sm" id="btnBackChar">返回</button>
+  </div>
+</div>
+
+<!-- iframe 容器 -->
+<iframe id="gameFrame" src="" allow="autoplay"></iframe>
+
+<script src="js/src/core.js"></script>
+<script src="js/src/config.js"></script>
+<script src="js/src/menu.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  App.init();
+});
+</script>
+</body>
+</html>

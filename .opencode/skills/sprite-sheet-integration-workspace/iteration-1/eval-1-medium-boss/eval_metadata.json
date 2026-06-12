@@ -1,0 +1,15 @@
+{
+  "eval_id": 1,
+  "eval_name": "medium-boss-tier",
+  "prompt": "我有一張新的中型 BOSS 精靈圖放在 PIC/MediumBoss.png，尺寸是 512x512，每幀 128x128，總共 4x4 共 16 幀。我想在 BOSS Rush 模式中加入一隻中型 BOSS（第 5 隻），用這個精靈圖，價格給 600，HP 設為普通 BOSS 的 4 倍。中型 BOSS 的動畫跟普通 BOSS 一樣有 HP 階段切換（row 0 正常、row 1 半血、row 2 死亡），但幀率調快一點（每 8 幀換一張）。幫我在 js/src/*.js 和 game.html 都加上。",
+  "assertions": [
+    "Adds MEDIUM_BOSS constants (FRAME_W=128, FRAME_H=128, FRAMES_PER_ROW=4) in core.js, renderer.js, and game.html",
+    "Adds loadBossMImage() loader in core.js and game.html with correct image paths",
+    "Adds isMediumBoss:false to createEnemy() in core.js",
+    "Adds isMediumBoss flag handling in _updateBoss with HP-phase switching and /8 frame rate",
+    "Updates _drawEnemy to select mediumBossImg when isMediumBoss",
+    "Updates stage-bossrush.js to spawn medium boss at position 5 with 4x HP",
+    "Updates reward calculation: medium boss = 600",
+    "Same code changes applied to game.html (constants, loader, _drawEnemy, _updateBoss, _buildBoss, onEnemyKilled)"
+  ]
+}

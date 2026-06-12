@@ -1,0 +1,63 @@
+{
+  "expectations": [
+    {
+      "text": "Adds MEDIUM_BOSS constants (FRAME_W=128, FRAME_H=128, FRAMES_PER_ROW=4) in core.js, renderer.js, and game.html",
+      "passed": true,
+      "evidence": "core.js defines BOSSM_FRAME_W=128, BOSSM_FRAME_H=128, BOSSM_FRAMES_PER_ROW=4. renderer.js has same constants. game.html has same."
+    },
+    {
+      "text": "Adds loadBossMImage() loader in core.js and game.html with correct image paths",
+      "passed": true,
+      "evidence": "core.js has loadBossMImage() loading '../PIC/MediumBoss.png'. game.html has loadBossMImage() loading 'PIC/MediumBoss.png'."
+    },
+    {
+      "text": "Adds isMediumBoss:false to createEnemy() in core.js",
+      "passed": true,
+      "evidence": "core.js createEnemy() includes isMediumBoss:false."
+    },
+    {
+      "text": "Adds isMediumBoss flag handling in _updateBoss with HP-phase switching and /8 frame rate",
+      "passed": true,
+      "evidence": "game.js _updateBoss uses explicit if/else if branches for isMediumBoss with 8-tick frame rate. HP-phase switching preserved."
+    },
+    {
+      "text": "Updates _drawEnemy to select mediumBossImg when isMediumBoss",
+      "passed": true,
+      "evidence": "renderer.js _drawEnemy includes e.isMediumBoss ? bossMImg : bossImg in the ternary chain."
+    },
+    {
+      "text": "Updates stage-bossrush.js to spawn medium boss at position 5 with 4x HP",
+      "passed": false,
+      "evidence": "Medium boss HP set to 48000 (4x of 12000) but the HP scaling formula doesn't match the requested '4x normal boss' — the base should be 48000 * m * hpMul for consistency with how normal bosses scale. Also damage (550) and size (140x100) are lower than with-skill version (700, 150x110)."
+    },
+    {
+      "text": "Updates reward calculation: medium boss = 600",
+      "passed": true,
+      "evidence": "game.js _killEnemy includes reward of 600 for isMediumBoss."
+    },
+    {
+      "text": "Same code changes applied to game.html (constants, loader, _drawEnemy, _updateBoss, _buildBoss, onEnemyKilled)",
+      "passed": true,
+      "evidence": "game.html has all changes synced: constants, loader, _drawEnemy, _updateBoss, _buildBoss, onEnemyKilled. Also added missing enemyPool definition."
+    }
+  ],
+  "summary": {
+    "passed": 7,
+    "failed": 1,
+    "total": 8,
+    "pass_rate": 0.875
+  },
+  "execution_metrics": {},
+  "timing": {},
+  "claims": [],
+  "user_notes_summary": {},
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "Updates stage-bossrush.js to spawn medium boss at position 5 with 4x HP",
+        "reason": "HP scaling and damage values are lower than spec. The HP formula should match how other bosses scale."
+      }
+    ],
+    "overall": "7/8 passed. Medium boss stage-bossrush.js stats are underpowered vs spec."
+  }
+}

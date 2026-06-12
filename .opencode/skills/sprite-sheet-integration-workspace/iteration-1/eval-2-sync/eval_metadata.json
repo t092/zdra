@@ -1,0 +1,12 @@
+{
+  "eval_id": 2,
+  "eval_name": "dual-codebase-sync",
+  "prompt": "我在 game.html 改了 BOSSL 精靈圖程式碼，把大型 BOSS 的幀數從 4 per row 改成 6 per row，frame size 也改了，但在 index.html 裡玩 BOSS Rush 時發現大型 BOSS 還是用舊的 4 per row 顯示，精靈圖全都錯位。幫我把 game.html 的修改同步到 js/src/*.js 那邊。",
+  "assertions": [
+    "Identifies the dual-codebase architecture: game.html changes don't affect index.html gameplay",
+    "Reads game.html to extract the actual BOSSL constant values",
+    "Updates js/src/core.js BOSSL constants (BOSSL_FRAMES_PER_ROW and/or frame sizes) to match game.html",
+    "Updates js/src/renderer.js BOSSL constants to match game.html",
+    "Documents that both code paths must be kept in sync"
+  ]
+}

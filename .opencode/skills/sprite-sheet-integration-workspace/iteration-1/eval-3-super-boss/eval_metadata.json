@@ -1,0 +1,15 @@
+{
+  "eval_id": 3,
+  "eval_name": "super-boss-tier",
+  "prompt": "我想在遊戲裡新增一個「超級 BOSS」分級，比 HUGE BOSS 還大。精靈圖是 PIC/SuperBoss.png，1024x1024，每幀 512x512，總共 2x2 共 4 幀（跟 HUGE 一樣單純循環，沒有 HP 階段切換）。只在 BOSS Rush 最後一隻出現（取代 HUGE）。HP 是 HUGE 的 3 倍（36000*m*12），獎勵 5000。幫我把 js/src/*.js 和 game.html 都改好。",
+  "assertions": [
+    "Adds SUPER_BOSS constants (FRAME_W=512, FRAME_H=512, FRAMES_PER_ROW=2) in core.js, renderer.js, game.html",
+    "Adds loadBossSuperImage() loader with correct paths",
+    "Adds isSuperBoss flag to enemy factory",
+    "Adds super boss animation (simple 4-frame loop, no HP phase switching) in game.js _updateBoss",
+    "Updates stage-bossrush.js: isHugeBoss=false, isSuperBoss=isFinal for last boss",
+    "Updates _drawEnemy with isSuperBoss ternary chain (super > huge > big > normal)",
+    "Updates reward: super boss = 5000",
+    "Updates game.html _buildBoss, onEnemyKilled, _drawEnemy, _updateBoss with super boss"
+  ]
+}

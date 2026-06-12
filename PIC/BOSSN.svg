@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="768" viewBox="0 0 768 768">
+  <defs>
+    <g id="boss-body">
+      <!-- Main body -->
+      <polygon points="96,30 150,50 150,120 96,140 42,120 42,50" fill="#f80" stroke="#fa0" stroke-width="2"/>
+      <!-- Cockpit -->
+      <ellipse cx="96" cy="75" rx="25" ry="18" fill="#0ff" opacity="0.8"/>
+      <ellipse cx="96" cy="75" rx="15" ry="10" fill="#fff" opacity="0.6"/>
+      <!-- Left wing -->
+      <polygon points="42,60 10,40 10,100 42,110" fill="#e0700a" stroke="#fa0" stroke-width="1.5"/>
+      <!-- Right wing -->
+      <polygon points="150,60 182,40 182,100 150,110" fill="#e0700a" stroke="#fa0" stroke-width="1.5"/>
+      <!-- Engine glow base -->
+      <ellipse cx="96" cy="145" rx="20" ry="8" fill="#f00" opacity="0.6"/>
+    g>
+    <g id="boss-wing-left">
+      <polygon points="42,60 5,35 5,105 42,115" fill="#e0700a" stroke="#fa0" stroke-width="1.5"/>
+    g>
+    <g id="boss-wing-right">
+      <polygon points="150,60 187,35 187,105 150,115" fill="#e0700a" stroke="#fa0" stroke-width="1.5"/>
+    g>
+  </defs>
+
+  <!-- Row 0: Stage 1 (frames 0-3) - Normal BOSS, slight animation -->
+  <!-- Frame 0 -->
+  <g transform="translate(0,0)">
+    <use href="#boss-body"/>
+    <use href="#boss-wing-left"/>
+    <use href="#boss-wing-right"/>
+    <ellipse cx="96" cy="148" rx="18" ry="10" fill="#f80" opacity="0.8"/>
+    <ellipse cx="96" cy="152" rx="12" ry="6" fill="#ff0" opacity="0.9"/>
+  g>
+  <!-- Frame 1 -->
+  <g transform="translate(192,0)">
+    <use href="#boss-body"/>
+    <use href="#boss-wing-left"/><animateTransform attributeName="transform" type="rotate" values="0,42,85;-5,42,85;0,42,85" dur="0.3s" repeatCount="indefinite"/>
+    <use href="#boss-wing-right"/><animateTransform attributeName="transform" type="rotate" values="0,150,85;5,150,85;0,150,85" dur="0.3s" repeatCount="indefinite"/>
+    <ellipse cx="96" cy="148" rx="18" ry="10" fill="#f80" opacity="0.8"/>
+    <ellipse cx="96" cy="153" rx="13" ry="7" fill="#ff0" opacity="0.9"/>
+  g>
+  <!-- Frame 2 -->
+  <g transform="translate(384,0)">
+    <use href="#boss-body"/>
+    <use href="#boss-wing-left"/>
+    <use href="#boss-wing-right"/>
+    <ellipse cx="96" cy="148" rx="19" ry="11" fill="#f90" opacity="0.8"/>
+    <ellipse cx="96" cy="152" rx="14" ry="7" fill="#ff0" opacity="0.9"/>
+  g>
+  <!-- Frame 3 -->
+  <g transform="translate(576,0)">
+    <use href="#boss-body"/>
+    <use href="#boss-wing-left"/><animateTransform attributeName="transform" type="rotate" values="0,42,85;3,42,85;0,42,85" dur="0.4s" repeatCount="indefinite"/>
+    <use href="#boss-wing-right"/><animateTransform attributeName="transform" type="rotate" values="0,150,85;-3,150,85;0,150,85" dur="0.4s" repeatCount="indefinite"/>
+    <ellipse cx="96" cy="148" rx="18" ry="10" fill="#f80" opacity="0.7"/>
+    <ellipse cx="96" cy="153" rx="12" ry="6" fill="#ff0" opacity="0.8"/>
+  g>
+
+  <!-- Row 1: Stage 2 / Enraged (frames 4-7) - Damaged, redder, more intense -->
+  <!-- Frame 4 -->
+  <g transform="translate(0,192)">
+    <polygon points="96,30 150,50 150,120 96,140 42,120 42,50" fill="#c30" stroke="#f00" stroke-width="2"/>
+    <ellipse cx="96" cy="75" rx="25" ry="18" fill="#f0f" opacity="0.8"/>
+    <ellipse cx="96" cy="75" rx="15" ry="10" fill="#fff" opacity="0.7"/>
+    <polygon points="42,60 10,40 10,100 42,110" fill="#a00" stroke="#f00" stroke-width="1.5"/>
+    <polygon points="150,60 182,40 182,100 150,110" fill="#a00" stroke="#f00" stroke-width="1.5"/>
+    <!-- Damage sparks -->
+    <circle cx="60" cy="50" r="3" fill="#ff0" opacity="0.9"/>
+    <circle cx="130" cy="45" r="2" fill="#f80" opacity="0.8"/>
+    <ellipse cx="96" cy="148" rx="20" ry="12" fill="#f00" opacity="0.9"/>
+    <ellipse cx="96" cy="152" rx="15" ry="8" fill="#ff0" opacity="1"/>
+  g>
+  <!-- Frame 5 -->
+  <g transform="translate(192,192)">
+    <polygon points="96,30 150,50 150,120 96,140 42,120 42,50" fill="#c30" stroke="#f00" stroke-width="2"/>
+    <ellipse cx="96" cy="75" rx="25" ry="18" fill="#f0f" opacity="0.9"/>
+    <polygon points="42,60 8,38 8,102 42,112" fill="#a00" stroke="#f00" stroke-width="1.5"/>
+    <polygon points="150,60 184,38 184,102 150,112" fill="#a00" stroke="#f00" stroke-width="1.5"/>
+    <circle cx="55" cy="48" r="4" fill="#ff0" opacity="0.9"/>
+    <circle cx="135" cy="43" r="3" fill="#f80" opacity="0.8"/>
+    <circle cx="80" cy="55" r="2" fill="#ff0" opacity="0.7"/>
+    <ellipse cx="96" cy="148" rx="22" ry="13" fill="#f00" opacity="0.9"/>
+    <ellipse cx="96" cy="153" rx="16" ry="9" fill="#ff0" opacity="1"/>
+  g>
+  <!-- Frame 6 -->
+  <g transform="translate(384,192)">
+    <polygon points="96,30 150,50 150,120 96,140 42,120 42,50" fill="#b20" stroke="#f00" stroke-width="2"/>
+    <ellipse cx="96" cy="75" rx="25" ry="18" fill="#f0f" opacity="0.8"/>
+    <polygon points="42,60 10,40 10,100 42,110" fill="#a00" stroke="#f00" stroke-width="1.5"/>
+    <polygon points="150,60 182,40 182,100 150,110" fill="#a00" stroke="#f00" stroke-width="1.5"/>
+    <circle cx="65" cy="52" r="3" fill="#ff0" opacity="0.8"/>
+    <circle cx="128" cy="47" r="4" fill="#ff0" opacity="0.9"/>
+    <ellipse cx="96" cy="148" rx="21" ry="12" fill="#f00" opacity="0.8"/>
+    <ellipse cx="96" cy="152" rx="15" ry="8" fill="#ff0" opacity="0.9"/>
+  g>
+  <!-- Frame 7 -->
+  <g transform="translate(576,192)">
+    <polygon points="96,30 150,50 150,120 96,140 42,120 42,50" fill="#c30" stroke="#f00" stroke-width="2"/>
+    <ellipse cx="96" cy="75" rx="25" ry="18" fill="#f0f" opacity="1"/>
+    <polygon points="42,60 8,38 8,102 42,112" fill="#a00" stroke="#f00" stroke-width="1.5"/>
+    <polygon points="150,60 184,38 184,102 150,112" fill="#a00" stroke="#f00" stroke-width="1.5"/>
+    <circle cx="58" cy="46" r="4" fill="#ff0" opacity="1"/>
+    <circle cx="132" cy="44" r="3" fill="#ff0" opacity="0.9"/>
+    <circle cx="85" cy="58" r="2" fill="#f80" opacity="0.8"/>
+    <ellipse cx="96" cy="148" rx="23" ry="14" fill="#f00" opacity="1"/>
+    <ellipse cx="96" cy="153" rx="17" ry="9" fill="#ff0" opacity="1"/>
+  g>
+
+  <!-- Row 2: Defeated (frames 8-10, only 3 frames) - Explosion sequence, slow -->
+  <!-- Frame 8 -->
+  <g transform="translate(0,384)">
+    <polygon points="96,30 150,50 150,120 96,140 42,120 42,50" fill="#f80" stroke="#f00" stroke-width="2" opacity="0.8"/>
+    <ellipse cx="96" cy="75" rx="30" ry="22" fill="#ff0" opacity="0.6"/>
+    <circle cx="96" cy="75" r="15" fill="#fff" opacity="0.5"/>
+    <!-- Explosion particles -->
+    <circle cx="50" cy="40" r="8" fill="#f80" opacity="0.9"/>
+    <circle cx="140" cy="45" r="10" fill="#ff0" opacity="0.8"/>
+    <circle cx="70" cy="110" r="6" fill="#f00" opacity="0.7"/>
+    <circle cx="120" cy="115" r="7" fill="#f80" opacity="0.8"/>
+  g>
+  <!-- Frame 9 -->
+  <g transform="translate(192,384)">
+    <polygon points="96,30 150,50 150,120 96,140 42,120 42,50" fill="#f00" opacity="0.4"/>
+    <ellipse cx="96" cy="75" rx="45" ry="35" fill="#ff0" opacity="0.5"/>
+    <circle cx="96" cy="75" r="25" fill="#fff" opacity="0.4"/>
+    <!-- More explosion -->
+    <circle cx="40" cy="30" r="12" fill="#f80" opacity="0.9"/>
+    <circle cx="150" cy="35" r="14" fill="#ff0" opacity="0.8"/>
+    <circle cx="60" cy="120" r="10" fill="#f00" opacity="0.8"/>
+    <circle cx="130" cy="125" r="11" fill="#f80" opacity="0.9"/>
+    <circle cx="96" cy="140" r="15" fill="#ff0" opacity="0.7"/>
+  g>
+  <!-- Frame 10 -->
+  <g transform="translate(384,384)">
+    <ellipse cx="96" cy="75" rx="60" ry="45" fill="#ff0" opacity="0.4"/>
+    <circle cx="96" cy="75" r="35" fill="#fff" opacity="0.3"/>
+    <!-- Big explosion fade -->
+    <circle cx="30" cy="20" r="18" fill="#f80" opacity="0.7"/>
+    <circle cx="160" cy="25" r="20" fill="#ff0" opacity="0.6"/>
+    <circle cx="50" cy="130" r="16" fill="#f00" opacity="0.6"/>
+    <circle cx="140" cy="135" r="18" fill="#f80" opacity="0.7"/>
+    <circle cx="96" cy="150" r="22" fill="#ff0" opacity="0.5"/>
+    <circle cx="96" cy="75" r="50" fill="#fff" opacity="0.15"/>
+  g>
+  <!-- Frame 11 (unused, empty) -->
+  <g transform="translate(576,384)"/>
+
+  <!-- Row 3: Victory (frames 12-15) - BOSS defeats player, celebration/intimidation -->
+  <!-- Frame 12 -->
+  <g transform="translate(0,576)">
+    <polygon points="96,25 155,45 155,125 96,145 37,125 37,45" fill="#f80" stroke="#ff0" stroke-width="3"/>
+    <ellipse cx="96" cy="75" rx="28" ry="20" fill="#0ff" opacity="0.9"/>
+    <ellipse cx="96" cy="75" rx="18" ry="12" fill="#fff" opacity="0.7"/>
+    <polygon points="37,55 5,30 5,105 37,115" fill="#e0700a" stroke="#ff0" stroke-width="2"/>
+    <polygon points="155,55 187,30 187,105 155,115" fill="#e0700a" stroke="#ff0" stroke-width="2"/>
+    <!-- Glow effect -->
+    <ellipse cx="96" cy="148" rx="25" ry="12" fill="#ff0" opacity="0.9"/>
+    <ellipse cx="96" cy="153" rx="18" ry="8" fill="#fff" opacity="0.6"/>
+  g>
+  <!-- Frame 13 -->
+  <g transform="translate(192,576)">
+    <polygon points="96,25 155,45 155,125 96,145 37,125 37,45" fill="#fa0" stroke="#ff0" stroke-width="3"/>
+    <ellipse cx="96" cy="75" rx="28" ry="20" fill="#0ff" opacity="1"/>
+    <ellipse cx="96" cy="75" rx="18" ry="12" fill="#fff" opacity="0.8"/>
+    <polygon points="37,55 3,28 3,108 37,118" fill="#e0700a" stroke="#ff0" stroke-width="2"/>
+    <polygon points="155,55 189,28 189,108 155,118" fill="#e0700a" stroke="#ff0" stroke-width="2"/>
+    <ellipse cx="96" cy="148" rx="28" ry="14" fill="#ff0" opacity="1"/>
+    <ellipse cx="96" cy="153" rx="20" ry="9" fill="#fff" opacity="0.7"/>
+  g>
+  <!-- Frame 14 -->
+  <g transform="translate(384,576)">
+    <polygon points="96,25 155,45 155,125 96,145 37,125 37,45" fill="#f80" stroke="#ff0" stroke-width="3"/>
+    <ellipse cx="96" cy="75" rx="28" ry="20" fill="#0ff" opacity="0.9"/>
+    <ellipse cx="96" cy="75" rx="18" ry="12" fill="#fff" opacity="0.7"/>
+    <polygon points="37,55 5,30 5,105 37,115" fill="#e0700a" stroke="#ff0" stroke-width="2"/>
+    <polygon points="155,55 187,30 187,105 155,115" fill="#e0700a" stroke="#ff0" stroke-width="2"/>
+    <ellipse cx="96" cy="148" rx="26" ry="13" fill="#ff0" opacity="0.9"/>
+    <ellipse cx="96" cy="153" rx="19" ry="8" fill="#fff" opacity="0.6"/>
+  g>
+  <!-- Frame 15 -->
+  <g transform="translate(576,576)">
+    <polygon points="96,25 155,45 155,125 96,145 37,125 37,45" fill="#fa0" stroke="#ff0" stroke-width="3"/>
+    <ellipse cx="96" cy="75" rx="30" ry="22" fill="#0ff" opacity="1"/>
+    <ellipse cx="96" cy="75" rx="20" ry="14" fill="#fff" opacity="0.8"/>
+    <polygon points="37,55 3,28 3,108 37,118" fill="#e0700a" stroke="#ff0" stroke-width="2"/>
+    <polygon points="155,55 189,28 189,108 155,118" fill="#e0700a" stroke="#ff0" stroke-width="2"/>
+    <ellipse cx="96" cy="148" rx="30" ry="15" fill="#ff0" opacity="1"/>
+    <ellipse cx="96" cy="153" rx="22" ry="10" fill="#fff" opacity="0.7"/>
+  g>
+</svg>

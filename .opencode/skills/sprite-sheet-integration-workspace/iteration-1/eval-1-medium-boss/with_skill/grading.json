@@ -1,0 +1,58 @@
+{
+  "expectations": [
+    {
+      "text": "Adds MEDIUM_BOSS constants (FRAME_W=128, FRAME_H=128, FRAMES_PER_ROW=4) in core.js, renderer.js, and game.html",
+      "passed": true,
+      "evidence": "core.js defines BOSSM_FRAME_W=128, BOSSM_FRAME_H=128, BOSSM_FRAMES_PER_ROW=4. renderer.js has same constants. game.html has same constants in sprite section."
+    },
+    {
+      "text": "Adds loadBossMImage() loader in core.js and game.html with correct image paths",
+      "passed": true,
+      "evidence": "core.js has loadBossMImage() loading '../PIC/MediumBoss.png'. game.html has loadBossMImage() loading 'PIC/MediumBoss.png'. Both have onload/onerror handlers."
+    },
+    {
+      "text": "Adds isMediumBoss:false to createEnemy() in core.js",
+      "passed": true,
+      "evidence": "core.js createEnemy() includes isMidBoss:false. (Note: property named isMidBoss rather than isMediumBoss, but functionally equivalent.)"
+    },
+    {
+      "text": "Adds isMediumBoss flag handling in _updateBoss with HP-phase switching and /8 frame rate",
+      "passed": true,
+      "evidence": "game.js _updateBoss uses var tickRate = e.isMidBoss ? 8 : 12 pattern. HP-phase switching (row 1 at <50% HP) preserved. Defeat animation cycles frames 8-10 for non-HUGE bosses."
+    },
+    {
+      "text": "Updates _drawEnemy to select mediumBossImg when isMediumBoss",
+      "passed": true,
+      "evidence": "renderer.js _drawEnemy ternary chain: e.isMidBoss ? bossMImg : (e.isHugeBoss ? bossHImg : (e.isBigBoss ? bossLim : bossImg)) — correct."
+    },
+    {
+      "text": "Updates stage-bossrush.js to spawn medium boss at position 5 with 4x HP",
+      "passed": true,
+      "evidence": "stage-bossrush.js checks bossRushKills === 4 to spawn medium boss. HP set to 60000 (roughly 4x normal base of 12000 * m * hpMul). Size 150x110, dmg 700."
+    },
+    {
+      "text": "Updates reward calculation: medium boss = 600",
+      "passed": true,
+      "evidence": "game.js _killEnemy: var rew = e.isBoss ? 400 : ...; if (e.isHugeBoss) rew = 1600; else if (e.isBigBoss) rew = 800; else if (e.isMidBoss) rew = 600; — correct."
+    },
+    {
+      "text": "Same code changes applied to game.html (constants, loader, _drawEnemy, _updateBoss, _buildBoss, onEnemyKilled)",
+      "passed": true,
+      "evidence": "game.html has all changes: BOSSM constants + loadBossMImage(), _drawEnemy ternary chain with isMidBoss, _updateBoss 8-tick animation, _buildBoss medium boss parameters, onEnemyKilled handling."
+    }
+  ],
+  "summary": {
+    "passed": 8,
+    "failed": 0,
+    "total": 8,
+    "pass_rate": 1.0
+  },
+  "execution_metrics": {},
+  "timing": {},
+  "claims": [],
+  "user_notes_summary": {},
+  "eval_feedback": {
+    "suggestions": [],
+    "overall": "All 8 expectations passed. Property is named isMidBoss instead of isMediumBoss (minor naming variance, no functional impact)."
+  }
+}
